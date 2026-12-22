@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mapping Re-do 2024-26 · Survey Manager</title>
+  <meta name="theme-color" content="#1b5e3a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script src="config.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <style>
+  :root{
+    --green:#1b5e3a; --green-2:#2e8b57; --green-soft:#e6f1ea; --field:#f3f8f4;
+    --line:#cfe1d5; --ink:#1d2b22; --muted:#5d6f63; --orange:#c96a12; --red:#c0392b;
+    --bg:#f2f3f0; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans","Segoe UI",Roboto,Arial,sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:900px;margin:0 auto;padding:14px 14px 110px}
+  .topbar{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+  .topbar h1{font-size:1.2rem;margin:0;font-weight:700}
+  .btn-back{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;color:var(--ink);text-decoration:none;font-size:.95rem}
+  .label{display:block;font-weight:600;font-size:.92rem;color:#2c4234;margin:16px 0 6px}
+  .req{color:var(--red);margin-left:3px}
+  .hint{font-style:italic;font-size:.8rem;color:var(--muted);margin:-2px 0 6px}
+  .sid{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:#f6faf7;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;word-break:break-all}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin:16px 0;overflow:hidden}
+  .card-h{background:var(--green-soft);padding:12px 16px;font-weight:700;font-size:.85rem;letter-spacing:.06em;color:#2c4234;border-bottom:1px solid var(--line)}
+  .card-b{padding:2px 16px 18px}
+  input[type=text],input[type=number],input[type=email],input[type=tel],select,textarea{
+    width:100%;font:inherit;padding:13px 14px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+  textarea{min-height:90px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green-2);outline-offset:0;background:#fff}
+  .invalid{border-color:var(--red)!important;background:#fff5f4!important}
+  .pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#f6faf7;border-radius:999px;padding:9px 16px;color:var(--green-2)}
+  .pill a{margin-left:auto;font-size:.85rem;color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;border-radius:9px;padding:12px 18px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .btn-primary{background:var(--green);color:#fff;border-color:var(--green);font-weight:600}
+  .btn-orange{border-color:var(--orange);color:var(--orange)}
+  .btn-dashed{width:100%;border:1.5px dashed var(--green-2);color:var(--green-2);font-weight:600;background:#fff}
+  .btn:disabled{opacity:.55}
+  .gps-box{margin-top:10px;font-size:.88rem;background:#f6faf7;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .gps-box.warn{border-color:var(--orange);background:#fff8ef}
+  .upload{display:block;border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;cursor:pointer;background:#fbfdfb;color:var(--green-2);font-weight:600}
+  .upload small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
+  .upload input{display:none}
+  .files{list-style:none;padding:0;margin:8px 0 0}
+  .files li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:.88rem;background:#fff}
+  .files li span{flex:1;word-break:break-all}
+  .x{border:0;background:none;color:var(--red);font-size:1.3rem;line-height:1;cursor:pointer;padding:0 4px}
+  .block{border:1px solid var(--line);border-radius:10px;background:#f8fbf9;padding:4px 14px 14px;margin:12px 0}
+  .block-h{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .block-h b{font-family:ui-monospace,Consolas,monospace;color:var(--green-2);font-size:.9rem}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:flex;gap:8px}
+  .seg label{flex:1;text-align:center;border:1px solid var(--line);border-radius:8px;padding:11px;cursor:pointer;background:var(--field)}
+  .seg input{display:none}
+  .seg input:checked+span{font-weight:700;color:var(--green)}
+  .seg label:has(input:checked){border-color:var(--green-2);background:#e9f5ee}
+  .bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;z-index:5}
+  .bottom .btn-primary{flex:1;font-size:1.05rem}
+  .overlay{position:fixed;inset:0;background:rgba(20,40,28,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:14px;padding:22px;max-width:420px;width:100%;text-align:center}
+  .spinner{width:38px;height:38px;border:4px solid var(--green-soft);border-top-color:var(--green);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#263a2e;color:#fff;padding:10px 16px;border-radius:8px;font-size:.9rem;display:none;z-index:30;max-width:90%}
+  .errors{background:#fff5f4;border:1px solid #f0c4bf;color:#8e2a1f;border-radius:10px;padding:10px 14px;font-size:.9rem;display:none}
+  .errors ul{margin:6px 0 0 18px;padding:0}
+  @media (max-width:520px){ .row2{grid-template-columns:1fr} }
+</style>
+
+</head>
+<body data-url="index.html" data-form="mapping_redo">
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="btn-back" href="index.html">← Back</a>
+    <h1>Mapping Re-do 2024-26</h1>
+  </div>
+
+  <div id="draftBar" class="gps-box warn" style="display:none;margin-bottom:10px">
+    A saved draft was found on this phone.
+    <button class="btn" type="button" onclick="restoreDraft()">Restore</button>
+    <button class="btn" type="button" onclick="discardDraft()">Discard</button>
+  </div>
+
+  <span class="label" style="margin-top:0">Submission ID</span>
+  <div class="sid" id="sid"></div>
+
+  <div class="errors" id="errors"></div>
+
+  <!-- ───────────── VISIT ───────────── -->
+  <div class="card">
+    <div class="card-h">VISIT</div>
+    <div class="card-b">
+      <span class="label">Surveyor<span class="req">*</span></span>
+      <input type="text" id="surveyorName" list="surveyorList" placeholder="Type your full name" autocomplete="name" autocapitalize="words">
+      <datalist id="surveyorList"></datalist>
+      <label class="label" for="surveyorEmail">Surveyor Email</label>
+      <input type="email" id="surveyorEmail" placeholder="name@example.com (optional)" autocomplete="email" inputmode="email">
+
+      <span class="label">GPS Location<span class="req">*</span></span>
+      <button class="btn btn-primary" type="button" id="gpsBtn" onclick="captureGps()">📍 Capture GPS</button>
+      <div id="gpsBox" class="gps-box" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- ───────────── PLOT DETAILS ───────────── -->
+  <div class="card">
+    <div class="card-h">PLOT DETAILS</div>
+    <div class="card-b">
+      <label class="label" for="first_planting_year">Year of First Planting<span class="req">*</span></label>
+      <select id="first_planting_year"></select>
+
+      <label class="label" for="current_staff">Current Staff Looking After the Plot</label>
+      <input type="text" id="current_staff" autocomplete="off">
+
+      <label class="label" for="cluster_head">Cluster Name / Head<span class="req">*</span></label>
+      <select id="cluster_head"></select>
+    </div>
+  </div>
+
+  <!-- ───────────── PLOT IDENTITY ───────────── -->
+  <div class="card">
+    <div class="card-h">PLOT IDENTITY</div>
+    <div class="card-b">
+      <label class="label" for="lpc_id">Land Parcel Code (LPC)</label>
+      <div class="hint">Link to plot if already assigned — leave blank if not yet assigned</div>
+      <input type="text" id="lpc_id" inputmode="numeric" autocomplete="off">
+
+      <label class="label" for="dbc_id">DB Code (DBC)</label>
+      <div class="hint">Separate several codes with commas</div>
+      <input type="text" id="dbc_id" autocomplete="off">
+
+      <label class="label" for="beneficiary_names">Beneficiary Name(s)</label>
+      <input type="text" id="beneficiary_names" autocomplete="off">
+    </div>
+  </div>
+
+  <!-- ───────────── NEW MAPS ───────────── -->
+  <div class="card">
+    <div class="card-h">NEW MAPS</div>
+    <div class="card-b">
+      <span class="label">New Plot Polygon (only if area changed)</span>
+      <div class="hint">Only if plot area has changed — upload the boundary file (KML, KMZ, GeoJSON, GPX, ZIP…)</div>
+      <label class="upload">⬆ Upload polygon file
+        <small>From phone storage, Google Drive, or computer</small>
+        <input type="file" id="polygonInput" onchange="addFiles('polygon', this)">
+      </label>
+      <ul class="files" id="polygonList"></ul>
+
+      <span class="label">New Plantation Map (on new polygon)</span>
+      <div class="hint">Photo of paper map or desk mapper file — if not attached now, it is marked pending and must be supplied later</div>
+      <label class="upload">⬆ Upload plantation map
+        <small>Camera, gallery, Drive or files · you can pick several</small>
+        <input type="file" id="mapInput" multiple onchange="addFiles('map', this)">
+      </label>
+      <ul class="files" id="mapList"></ul>
+    </div>
+  </div>
+
+  <!-- ───────────── SPECIES BLOCKS ───────────── -->
+  <div class="card">
+    <div class="card-h">EXISTING SPECIES BLOCKS</div>
+    <div class="card-b">
+      <span class="label">Species Blocks<span class="req">*</span></span>
+      <div class="hint">Add one card per existing species block — count, average height and remark for each</div>
+      <div id="blocks"></div>
+      <button class="btn btn-dashed" type="button" id="addBlockBtn" onclick="addBlock()">+ Add Species Block (0)</button>
+    </div>
+  </div>
+
+  <!-- ───────────── CCB ───────────── -->
+  <div class="card">
+    <div class="card-h">CCB</div>
+    <div class="card-b">
+      <span class="label">CCB Sighting</span>
+      <button class="btn btn-orange" type="button" style="width:100%" onclick="openCcb()">🦋 Open CCB Submitter</button>
+      <ul class="ccb-list" id="ccbList"></ul>
+
+      <label class="label" for="remarks">Remarks</label>
+      <textarea id="remarks"></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="bottom">
+  <button class="btn" type="button" onclick="saveDraft(true)">Save Draft</button>
+  <button class="btn btn-primary" type="button" id="submitBtn" onclick="submitForm()">Submit Survey</button>
+</div>
+
+<div class="overlay" id="done"><div class="modal">
+  <div style="font-size:2.4rem">✅</div>
+  <h3 style="margin:6px 0">Survey submitted</h3>
+  <p class="sid" id="doneId" style="text-align:left"></p>
+  <div style="display:flex;gap:10px;margin-top:14px">
+    <a class="btn" style="flex:1;text-decoration:none" href="index.html">Home</a>
+    <a class="btn btn-primary" style="flex:1;text-decoration:none" href="mapping-redo.html">New entry</a>
+  </div>
+</div></div>
+<!-- Shared pieces for every form page: overlays + helper functions + surveyor picker -->
+<div class="overlay" id="busy"><div class="modal"><div class="spinner"></div><div id="busyText">Saving…</div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let BOOT = null, surveyor = null;
+
+function newId(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random()*16|0; return (c==='x'?r:(r&0x3|0x8)).toString(16); });
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg, ms){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms||2500); }
+function busy(on, text){ $('busy').classList.toggle('show', on); if (text) $('busyText').textContent = text; }
+// talks to the Apps Script in the background (no Google login needed)
+async function run(fn, arg){
+  let r;
+  try {
+    r = await fetch(window.SM_API_URL, {
+      method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, arg: arg })
+    });
+  } catch (e) { throw new Error('No connection to the server — check the internet'); }
+  const text = await r.text();
+  let j;
+  try { j = JSON.parse(text); }
+  catch (e) { throw new Error('The server did not answer correctly — check SM_API_URL in config.js and deploy the script as a New version'); }
+  if (!j.ok) throw new Error(j.error || 'Server error');
+  return j.result;
+}
+function store(k, v){ try { v===undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function load(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+function fillSelect(sel, items, placeholder){
+  sel.innerHTML = '<option value="">— ' + placeholder + ' —</option>' +
+    items.map(i => typeof i === 'string' ? `<option>${esc(i)}</option>` : `<option value="${esc(i.value)}">${esc(i.label)}</option>`).join('');
+}
+function toBase64(blob){
+  return new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = fail; r.readAsDataURL(blob); });
+}
+function guessMime(n){
+  const e = (n.split('.').pop() || '').toLowerCase();
+  return ({kml:'application/vnd.google-earth.kml+xml',kmz:'application/vnd.google-earth.kmz',geojson:'application/geo+json',
+           json:'application/json',gpx:'application/gpx+xml',zip:'application/zip',pdf:'application/pdf',
+           jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',heic:'image/heic'})[e] || 'application/octet-stream';
+}
+function todayLocal(){ const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+
+// ── surveyor (typed by hand; names from the Surveyors tab are only suggestions)
+//    needs #surveyorName, #surveyorList (datalist) and #surveyorEmail on the page.
+//    The email is CHOSEN from a list (signed-in account, Surveyors tab emails, or
+//    "Other" to type one) – nothing is filled in from the Google login by itself.
+const OTHER_EMAIL = '__other__';
+function tidyName(v){
+  return String(v || '').replace(/\s+/g, ' ').trim()
+    .split(' ').map(w => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
+}
+function knownByName(n){
+  n = tidyName(n).toLowerCase();
+  return (BOOT && BOOT.surveyors || []).find(s => s.name.toLowerCase() === n) || null;
+}
+function chosenEmail(){
+  const sel = $('surveyorEmailSel');
+  if (!sel) return $('surveyorEmail').value.trim();
+  return sel.value === OTHER_EMAIL ? $('surveyorEmail').value.trim() : sel.value;
+}
+function setEmail(v){                        // select it in the list, or put it under "Other"
+  const sel = $('surveyorEmailSel'), inp = $('surveyorEmail');
+  v = String(v || '').trim();
+  if (!v){ sel.value = ''; inp.value = ''; }
+  else if (Array.from(sel.options).some(o => o.value.toLowerCase() === v.toLowerCase())){
+    sel.value = Array.from(sel.options).find(o => o.value.toLowerCase() === v.toLowerCase()).value; inp.value = '';
+  } else { sel.value = OTHER_EMAIL; inp.value = v; }
+  inp.style.display = sel.value === OTHER_EMAIL ? 'block' : 'none';
+}
+function readSurveyor(){
+  const name = tidyName($('surveyorName').value);
+  const email = chosenEmail();
+  store('sm_surveyor', { name: name, email: email });
+  if (!name){ surveyor = null; return null; }
+  const known = knownByName(name);
+  surveyor = { name: known ? known.name : name, email: email, role: known ? known.role : '' };
+  return surveyor;
+}
+function setupSurveyor(){
+  $('surveyorList').innerHTML = (BOOT.surveyors || []).map(s => `<option value="${esc(s.name)}">`).join('');
+
+  // build the email chooser just above the existing email box
+  const inp = $('surveyorEmail');
+  const sel = document.createElement('select');
+  sel.id = 'surveyorEmailSel';
+  const seen = {}, opts = [];
+  const add = (v, label) => { const k = v.toLowerCase(); if (v && !seen[k]){ seen[k] = 1; opts.push({ value: v, label }); } };
+  if (BOOT.email) add(BOOT.email, BOOT.email + '  (signed in on this phone)');
+  (BOOT.surveyors || []).forEach(s => add(s.email, s.email + '  — ' + s.name));
+  fillSelect(sel, opts, 'Select email');
+  sel.insertAdjacentHTML('beforeend', `<option value="${OTHER_EMAIL}">Other email (type it)…</option>`);
+  inp.parentNode.insertBefore(sel, inp);
+  inp.placeholder = 'Type the email address';
+  inp.style.marginTop = '8px';
+  inp.style.display = 'none';
+
+  // only what this phone used last time is filled in – never the Google login
+  const saved = load('sm_surveyor') || {};
+  $('surveyorName').value = saved.name || '';
+  setEmail(saved.email || '');
+
+  sel.addEventListener('change', () => {
+    delete sel.dataset.auto;
+    inp.style.display = sel.value === OTHER_EMAIL ? 'block' : 'none';
+    if (sel.value === OTHER_EMAIL) inp.focus();
+    readSurveyor();
+  });
+  inp.addEventListener('input', readSurveyor);
+  ['input', 'change'].forEach(ev => $('surveyorName').addEventListener(ev, readSurveyor));
+
+  // after typing a name: tidy it, and suggest that person's email if none is chosen yet
+  $('surveyorName').addEventListener('blur', () => {
+    const known = knownByName($('surveyorName').value);
+    if (sel.dataset.auto && (!known || known.email.toLowerCase() !== chosenEmail().toLowerCase())){ setEmail(''); delete sel.dataset.auto; }
+    if (known && known.email && !chosenEmail()){ setEmail(known.email); sel.dataset.auto = '1'; }
+    $('surveyorName').value = known ? known.name : tidyName($('surveyorName').value);
+    readSurveyor();
+  });
+  readSurveyor();
+}
+</script>
+
+<!-- CCB "Submit Sighting / Event" pop-up. Used by MappingRedo and CcbPage.
+     Open with  CCB.open({ parentId, parentForm, lpc, gps })
+     Listen with CCB.onSaved = rec => { … }                                     -->
+<style>
+  .ccb-ov{position:fixed;inset:0;background:rgba(20,40,28,.55);display:none;z-index:15;align-items:center;justify-content:center}
+  .ccb-ov.show{display:flex}
+  .ccb{background:#e4f2e8;width:100%;max-width:660px;height:100%;max-height:900px;display:flex;flex-direction:column;border-radius:14px;overflow:hidden}
+  @media (max-width:700px){ .ccb{border-radius:0;max-height:none} }
+  .ccb-h{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid #c8e0cf;font-weight:700;font-size:1.1rem}
+  .ccb-h button{margin-left:auto;border:0;background:none;font-size:1.6rem;color:#3d6b4c;cursor:pointer;line-height:1}
+  .ccb-b{flex:1;overflow-y:auto;padding:10px 18px 24px}
+  .ccb-f{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #c8e0cf;background:#e4f2e8}
+  .ccb .cl{display:block;font-size:.74rem;font-weight:700;letter-spacing:.06em;color:#4b6b55;margin:16px 0 6px;text-transform:uppercase}
+  .ccb input[type=text],.ccb input[type=number],.ccb input[type=date],.ccb select,.ccb textarea{background:#eef7f0;border-color:#c8e0cf;padding:11px 12px}
+  .ccb .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ccb .ph-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ccb .ph-btn{display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid #c8e0cf;background:#eef7f0;border-radius:10px;padding:18px 8px;cursor:pointer;color:#2c4234}
+  .ccb .ph-btn input{display:none}
+  .ccb .ph-count{text-align:right;font-size:.8rem;color:#4b6b55;margin-top:6px}
+  .ccb .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .ccb .thumb{position:relative;width:74px;height:74px;border-radius:8px;overflow:hidden;border:1px solid #c8e0cf;background:#fff}
+  .ccb .thumb img{width:100%;height:100%;object-fit:cover}
+  .ccb .thumb button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:1}
+  .ccb .thumb i{position:absolute;left:3px;bottom:3px;font-style:normal;font-size:.62rem;background:#1b5e3a;color:#fff;border-radius:4px;padding:1px 4px}
+  .ccb .coord{font-size:.82rem;color:#4b6b55;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .ccb .coord code{background:#fff;border:1px solid #c8e0cf;border-radius:5px;padding:2px 6px;font-size:.75rem}
+  .ccb .small{font-size:.74rem;color:#5d7a65;margin-top:6px}
+  .ccb .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .ccb .chip{border:1.5px solid #b6d9c0;background:#eef7f0;border-radius:999px;padding:8px 18px;font-weight:700;color:#3d5c47;cursor:pointer;font:inherit;font-weight:700}
+  .ccb .chip.on{background:#1b5e3a;border-color:#1b5e3a;color:#fff}
+  .ccb .tags .chip{padding:5px 12px;font-weight:600;font-size:.85rem}
+  .ccb .tags .chip.on{background:#2e8b57;border-color:#2e8b57}
+  .btn-cancel{background:#b8dcc4;border-color:#b8dcc4;color:#2c4234}
+  .btn-magenta{background:#c2185b;border-color:#c2185b;color:#fff;font-weight:700}
+  .ccb-list{list-style:none;padding:0;margin:10px 0 0}
+  .ccb-list li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:.88rem;background:#fff}
+  .ccb-list li small{color:var(--muted)}
+</style>
+
+<div class="ccb-ov" id="ccbOv">
+  <div class="ccb" role="dialog" aria-label="Submit Sighting / Event">
+    <div class="ccb-h">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      Submit Sighting / Event
+      <button type="button" onclick="CCB.close()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="ccb-b">
+      <span class="cl">Photos (optional — up to 10)</span>
+      <div class="ph-btns">
+        <label class="ph-btn">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          Camera<input type="file" accept="image/*" capture="environment" onchange="CCB.addPhotos(this)">
+        </label>
+        <label class="ph-btn">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="M20 15l-5-5-9 9"/></svg>
+          Gallery / File<input type="file" accept="image/*" multiple onchange="CCB.addPhotos(this)">
+        </label>
+      </div>
+      <div class="thumbs" id="ccbThumbs"></div>
+      <div class="ph-count" id="ccbCount">0 / 10</div>
+
+      <span class="cl">Coordinates</span>
+      <div class="coord">Browser GPS: <code id="ccbBrowser">locating…</code> EXIF: <code id="ccbExif">—</code></div>
+      <div class="small">EXIF (photo location) is used if available, otherwise browser GPS. You can type over both.</div>
+      <div class="two">
+        <div><span class="cl">Lat (override)</span><input type="number" step="any" inputmode="decimal" id="ccbLat"></div>
+        <div><span class="cl">Lon (override)</span><input type="number" step="any" inputmode="decimal" id="ccbLng"></div>
+      </div>
+
+      <span class="cl">Category &amp; tags<span class="req">*</span></span>
+      <div class="chips" id="ccbCats"></div>
+      <div class="chips tags" id="ccbTags" style="margin-top:10px"></div>
+
+      <span class="cl">Species / "What is this?"<span class="req">*</span></span>
+      <input type="text" id="ccbSpecies" placeholder="Common name / vernacular name">
+      <span class="cl">Scientific name (optional)</span>
+      <input type="text" id="ccbSci" placeholder="Scientific name (optional)">
+
+      <div class="two">
+        <div><span class="cl">District</span><select id="ccbDistrict"></select></div>
+        <div><span class="cl">Block</span><select id="ccbBlock"></select></div>
+      </div>
+      <span class="cl">LPC (plot)</span>
+      <select id="ccbLpc"></select>
+
+      <div class="two">
+        <div><span class="cl">Date<span class="req">*</span></span><input type="date" id="ccbDate"></div>
+        <div></div>
+      </div>
+      <span class="cl">Notes</span>
+      <textarea id="ccbNotes" placeholder="Damage, count, behaviour, context…"></textarea>
+    </div>
+
+    <div class="ccb-f">
+      <button class="btn btn-cancel" type="button" onclick="CCB.close()">Cancel</button>
+      <button class="btn btn-magenta" type="button" id="ccbSave" onclick="CCB.submit()">Submit &amp; Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CCB = (() => {
+  const MAX = 10;
+  let ctx = {}, photos = [], browserGps = null, exifGps = null, manual = false, cat = '', tags = [], plots = null, saving = false;
+
+  // ── plot list (LPC — beneficiary), cached on the phone for 1 day
+  async function loadPlots(){
+    if (plots) return plots;
+    const c = load('sm_plots');
+    if (c && c.t > Date.now() - 864e5) return plots = c.d;
+    const d = await run('getPlots');
+    store('sm_plots', { t: Date.now(), d });
+    return plots = d;
+  }
+
+  function fillDistricts(){
+    fillSelect($('ccbDistrict'), Object.keys(plots.districts), 'select');
+    fillSelect($('ccbBlock'), [], 'all blocks');
+    fillLpc();
+  }
+  function onDistrict(){
+    const d = $('ccbDistrict').value;
+    fillSelect($('ccbBlock'), d ? plots.districts[d] : [], 'all blocks');
+    fillLpc();
+  }
+  function fillLpc(keep){
+    const d = $('ccbDistrict').value, b = $('ccbBlock').value;
+    const list = plots.plots.filter(p => (!d || p[1] === d) && (!b || p[2].split(', ').indexOf(b) !== -1));
+    fillSelect($('ccbLpc'), list.map(p => ({ value: p[0], label: p[0] + ' — ' + p[3] })), 'select LPC');
+    if (keep && list.some(p => p[0] === keep)) $('ccbLpc').value = keep;
+  }
+  function onLpc(){                         // picking a plot fills district / block
+    const p = plots.plots.find(x => x[0] === $('ccbLpc').value);
+    if (!p) return;
+    if ($('ccbDistrict').value !== p[1]){ $('ccbDistrict').value = p[1]; onDistrict(); }
+    if (!$('ccbBlock').value && (plots.districts[p[1]] || []).indexOf(p[2]) !== -1) $('ccbBlock').value = p[2];
+    fillLpc(p[0]);
+  }
+
+  // ── category + tags
+  function drawCats(){
+    const icons = { Flora: '🌿', Fauna: '🦎', Livelihood: '🧺' };
+    $('ccbCats').innerHTML = Object.keys(BOOT.lists.ccbTags).map(c =>
+      `<button type="button" class="chip ${cat===c?'on':''}" data-c="${esc(c)}">${icons[c]||''} ${esc(c)}</button>`).join('');
+    $('ccbCats').querySelectorAll('.chip').forEach(b => b.onclick = () => { cat = b.dataset.c; tags = []; drawCats(); });
+    $('ccbTags').innerHTML = cat ? BOOT.lists.ccbTags[cat].map(t =>
+      `<button type="button" class="chip ${tags.indexOf(t)!==-1?'on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('') : '';
+    $('ccbTags').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+      const t = b.dataset.t, i = tags.indexOf(t); i === -1 ? tags.push(t) : tags.splice(i, 1); drawCats(); });
+  }
+
+  // ── coordinates
+  function setCoords(){
+    if (manual) return;
+    const src = exifGps || browserGps;
+    if (src){ $('ccbLat').value = (+src.lat).toFixed(6); $('ccbLng').value = (+src.lng).toFixed(6); }
+  }
+  function locate(){
+    $('ccbBrowser').textContent = 'locating…';
+    if (!navigator.geolocation){ $('ccbBrowser').textContent = 'not available'; return; }
+    navigator.geolocation.getCurrentPosition(p => {
+      browserGps = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy };
+      $('ccbBrowser').textContent = browserGps.lat.toFixed(5) + ', ' + browserGps.lng.toFixed(5) + ' ±' + Math.round(browserGps.acc) + 'm';
+      setCoords();
+    }, () => { $('ccbBrowser').textContent = 'off'; }, { enableHighAccuracy: true, timeout: 25000, maximumAge: 60000 });
+  }
+
+  // ── photos
+  async function addPhotos(input){
+    const list = Array.from(input.files || []); input.value = '';
+    for (const f of list){
+      if (photos.length >= MAX){ toast('Maximum ' + MAX + ' photos'); break; }
+      const exif = await readExif(f).catch(() => null);
+      const blob = await shrink(f);
+      photos.push({ blob, name: f.name || ('photo_' + Date.now() + '.jpg'), mimeType: blob.type || guessMime(f.name || ''), exif, url: URL.createObjectURL(blob) });
+      if (exif && exif.lat != null && !exifGps){
+        exifGps = exif; $('ccbExif').textContent = exif.lat.toFixed(5) + ', ' + exif.lng.toFixed(5); setCoords();
+      }
+      if (exif && exif.date && !$('ccbDate').dataset.touched) $('ccbDate').value = exif.date;
+    }
+    drawPhotos();
+  }
+  function drawPhotos(){
+    $('ccbThumbs').innerHTML = photos.map((p, i) =>
+      `<div class="thumb"><img src="${p.url}" alt=""><button type="button" data-i="${i}">×</button>${p.exif && p.exif.lat != null ? '<i>GPS</i>' : ''}</div>`).join('');
+    $('ccbThumbs').querySelectorAll('button').forEach(b => b.onclick = () => {
+      const p = photos.splice(+b.dataset.i, 1)[0]; URL.revokeObjectURL(p.url);
+      if (p.exif && exifGps === p.exif){ exifGps = (photos.find(x => x.exif && x.exif.lat != null) || {}).exif || null;
+        $('ccbExif').textContent = exifGps ? exifGps.lat.toFixed(5) + ', ' + exifGps.lng.toFixed(5) : '—'; setCoords(); }
+      drawPhotos();
+    });
+    $('ccbCount').textContent = photos.length + ' / ' + MAX;
+  }
+  // big phone photos are reduced to max 2048 px so they upload quickly on slow networks
+  async function shrink(f){
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 1.5 * 1048576 || !window.createImageBitmap) return f;
+    try {
+      const img = await createImageBitmap(f), s = Math.min(1, 2048 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+      return b && b.size < f.size ? b : f;
+    } catch (e) { return f; }
+  }
+  // minimal JPEG EXIF reader: GPS position + date taken
+  async function readExif(f){
+    if (!/jpe?g$/i.test(f.type) && !/\.jpe?g$/i.test(f.name || '')) return null;
+    const v = new DataView(await f.slice(0, 256 * 1024).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return null;
+    let o = 2;
+    while (o < v.byteLength - 4){
+      const m = v.getUint16(o), len = v.getUint16(o + 2);
+      if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966){ return parseTiff(v, o + 10); }
+      if ((m & 0xFF00) !== 0xFF00) break;
+      o += 2 + len;
+    }
+    return null;
+  }
+  function parseTiff(v, t){
+    const le = v.getUint16(t) === 0x4949, u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le);
+    const ifd = p => { const n = u16(p), out = {}; for (let i = 0; i < n; i++){ const e = p + 2 + i*12; out[u16(e)] = { type: u16(e+2), count: u32(e+4), off: e + 8 }; } return out; };
+    const rat = (e, k) => { const p = t + u32(e.off) + k*8; return u32(p) / u32(p + 4); };
+    const str = e => { const p = e.count > 4 ? t + u32(e.off) : e.off; let s = ''; for (let i = 0; i < e.count - 1; i++) s += String.fromCharCode(v.getUint8(p + i)); return s; };
+    const ifd0 = ifd(t + u32(t + 4)), res = {};
+    if (ifd0[0x8825]){
+      const g = ifd(t + u32(ifd0[0x8825].off));
+      if (g[2] && g[4]){
+        const dms = e => rat(e,0) + rat(e,1)/60 + rat(e,2)/3600;
+        let lat = dms(g[2]), lng = dms(g[4]);
+        if (g[1] && str(g[1]) === 'S') lat = -lat;
+        if (g[3] && str(g[3]) === 'W') lng = -lng;
+        if (lat || lng){ res.lat = lat; res.lng = lng; }
+      }
+    }
+    if (ifd0[0x8769]){
+      const x = ifd(t + u32(ifd0[0x8769].off));
+      if (x[0x9003]){ const d = str(x[0x9003]); if (/^\d{4}:\d\d:\d\d/.test(d)) res.date = d.slice(0,10).replace(/:/g,'-'); }
+    }
+    return res;
+  }
+
+  // ── open / close / submit
+  async function open(c){
+    ctx = c || {};
+    readSurveyor();
+    if (!surveyor){ toast('Type the surveyor name first'); const f = $('surveyorName'); f.classList.add('invalid'); f.focus(); return; }
+    photos = []; exifGps = null; manual = false; cat = ''; tags = [];
+    browserGps = ctx.gps ? { lat: ctx.gps.lat, lng: ctx.gps.lng, acc: ctx.gps.acc } : null;
+    ['ccbSpecies','ccbSci','ccbNotes','ccbLat','ccbLng'].forEach(id => $(id).value = '');
+    $('ccbExif').textContent = '—'; $('ccbDate').value = todayLocal(); delete $('ccbDate').dataset.touched;
+    drawPhotos(); drawCats();
+    $('ccbOv').classList.add('show'); document.body.style.overflow = 'hidden';
+    if (browserGps){ $('ccbBrowser').textContent = browserGps.lat.toFixed(5) + ', ' + browserGps.lng.toFixed(5); setCoords(); }
+    locate();
+    try {
+      busy(true, 'Loading plots…'); await loadPlots(); busy(false);
+      fillDistricts();
+      if (ctx.lpc && plots.plots.some(p => p[0] === String(ctx.lpc))){ $('ccbLpc').value = String(ctx.lpc); onLpc(); }
+    } catch (e) { busy(false); toast('Could not load plot list: ' + e.message, 5000); }
+  }
+  function close(){
+    if (saving) return;
+    photos.forEach(p => URL.revokeObjectURL(p.url));
+    $('ccbOv').classList.remove('show'); document.body.style.overflow = '';
+  }
+
+  async function submit(){
+    if (saving) return;
+    const lat = parseFloat($('ccbLat').value), lng = parseFloat($('ccbLng').value), errs = [];
+    if (!cat) errs.push('category');
+    if (!$('ccbSpecies').value.trim()) errs.push('species / what is this');
+    if (!(lat >= -90 && lat <= 90) || !(lng >= -180 && lng <= 180) || (!lat && !lng)) errs.push('coordinates');
+    if (!$('ccbDate').value) errs.push('date');
+    if (errs.length) return toast('Please fill: ' + errs.join(', '), 4000);
+    if (!navigator.onLine) return toast('No internet — please submit when online', 4000);
+
+    saving = true; $('ccbSave').disabled = true;
+    const id = ctx.sightingId || (ctx.sightingId = newId());
+    const work = cat;
+    try {
+      const lpc = $('ccbLpc').value, plot = plots && plots.plots.find(p => p[0] === lpc);
+      for (let i = 0; i < photos.length; i++){
+        if (photos[i].uploaded) continue;
+        busy(true, `Uploading photo ${i + 1} of ${photos.length}…`);
+        photos[i].uploaded = await run('uploadFile', {
+          formKey: 'ccb_sighting', surveyor: surveyor.name, work, lpc, submissionId: id,
+          fileName: photos[i].name, mimeType: photos[i].mimeType, data: await toBase64(photos[i].blob)
+        });
+      }
+      busy(true, 'Saving sighting…');
+      const usedExif = !manual && exifGps && Math.abs(exifGps.lat - lat) < 1e-5;
+      const rec = {
+        sighting_id: id,
+        parent_submission_id: ctx.parentId || '',
+        parent_form: ctx.parentForm || '',
+        timestamp_local: new Date().toISOString(),
+        device_info: navigator.userAgent,
+        surveyor_name: surveyor.name, surveyor_email: surveyor.email,
+        sighting_date: $('ccbDate').value,
+        category: cat.toLowerCase(), tags: tags.join(', '),
+        species_common: $('ccbSpecies').value.trim(), species_scientific: $('ccbSci').value.trim(),
+        district: $('ccbDistrict').value, block: $('ccbBlock').value || (plot ? plot[2] : ''),
+        lpc_id: lpc, beneficiary_names: plot ? plot[3] : '',
+        lat, lng, coord_source: manual ? 'manual' : (usedExif ? 'exif' : 'browser'),
+        browser_gps: browserGps, exif_gps: exifGps,
+        photo_files: photos.map(p => p.uploaded),
+        notes: $('ccbNotes').value.trim()
+      };
+      const res = await run('submitCcbSighting', rec);
+      busy(false); saving = false; $('ccbSave').disabled = false;
+      close();
+      toast('Sighting saved ✓');
+      ctx.sightingId = null;
+      if (typeof CCB.onSaved === 'function') CCB.onSaved(Object.assign({ row: res.row }, rec));
+    } catch (e) {
+      busy(false); saving = false; $('ccbSave').disabled = false;
+      toast('Not saved: ' + (e && e.message ? e.message : e) + ' — try again.', 6000);
+    }
+  }
+
+  // wire events once
+  document.addEventListener('DOMContentLoaded', () => {
+    $('ccbDistrict').onchange = onDistrict;
+    $('ccbBlock').onchange = () => fillLpc();
+    $('ccbLpc').onchange = onLpc;
+    $('ccbLat').oninput = $('ccbLng').oninput = () => { manual = true; };
+    $('ccbDate').onchange = () => { $('ccbDate').dataset.touched = '1'; };
+  });
+
+  return { open, close, submit, addPhotos, onSaved: null };
+})();
+</script>
+
+
+<script>
+const FORM_KEY = document.body.dataset.form;
+const DRAFT_KEY = 'sm_draft_' + FORM_KEY;
+const TEXT_FIELDS = ['first_planting_year','current_staff','cluster_head','lpc_id','dbc_id','beneficiary_names','remarks'];
+let gps = null, submissionId = newId(), submitting = false;
+let sightings = [];                        // CCB sightings saved during this visit
+const files = { polygon: [], map: [] };   // {file, name, size, mimeType, uploaded?}
+
+// ── start
+$('sid').textContent = submissionId;
+busy(true, 'Loading…');
+run('getBootData', FORM_KEY).then(b => {
+  BOOT = b;
+  fillSelect($('first_planting_year'), b.lists.years, 'Select');
+  fillSelect($('cluster_head'), b.lists.clusterHeads, 'Select cluster head');
+  setupSurveyor();
+  if (load(DRAFT_KEY)) $('draftBar').style.display = 'block';
+  busy(false);
+}).catch(err => { busy(false); toast('Could not load: ' + err.message, 6000); });
+
+// ── GPS
+function captureGps(){
+  if (!navigator.geolocation) return toast('GPS not available on this device');
+  const btn = $('gpsBtn'); btn.disabled = true; btn.textContent = 'Getting location…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    gps = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy, ts: new Date(pos.timestamp).toISOString() };
+    showGps(); btn.disabled = false; btn.textContent = '📍 Re-capture GPS';
+  }, err => {
+    btn.disabled = false; btn.textContent = '📍 Capture GPS';
+    toast('GPS failed: ' + err.message + '. Turn on location and allow access.', 5000);
+  }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
+}
+function showGps(){
+  const box = $('gpsBox');
+  box.style.display = 'block';
+  box.classList.toggle('warn', gps.acc > 50);
+  box.innerHTML = `<b>${gps.lat.toFixed(6)}, ${gps.lng.toFixed(6)}</b><br>Accuracy ±${Math.round(gps.acc)} m · ${new Date(gps.ts).toLocaleString()}` +
+    (gps.acc > 50 ? '<br>Accuracy is low — move to open sky and capture again if possible.' : '');
+}
+
+// ── files
+function addFiles(kind, input){
+  const max = (BOOT ? BOOT.maxFileMb : 40) * 1024 * 1024;
+  const list = Array.from(input.files || []);
+  if (kind === 'polygon') files.polygon = [];
+  list.forEach(f => {
+    if (f.size > max) return toast(f.name + ' is larger than ' + BOOT.maxFileMb + ' MB', 4000);
+    if (!f.size) return toast(f.name + ' is empty (0 bytes) — please pick the file again', 4000);
+    files[kind].push({ file: f, name: f.name, size: f.size, mimeType: f.type || guessMime(f.name) });
+  });
+  input.value = '';
+  renderFiles(kind);
+}
+function renderFiles(kind){
+  $(kind === 'polygon' ? 'polygonList' : 'mapList').innerHTML = files[kind].map((f, i) =>
+    `<li>📎 <span>${esc(f.name)} <small>(${fmtSize(f.size)})</small></span>
+     <button class="x" type="button" title="Remove" onclick="removeFile('${kind}',${i})">×</button></li>`).join('');
+}
+function removeFile(kind, i){ files[kind].splice(i, 1); renderFiles(kind); }
+function fmtSize(b){
+  if (b < 1024) return b + ' bytes';
+  if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+  return (b / 1048576).toFixed(2) + ' MB';
+}
+// ── species blocks
+function addBlock(data){
+  const d = data || {};
+  const div = document.createElement('div');
+  div.className = 'block';
+  div.innerHTML = `
+    <div class="block-h"><b class="bt"></b><button class="x" type="button" title="Remove block">✕</button></div>
+    <label class="label">Species<span class="req">*</span></label>
+    <select class="b-species"></select>
+    <div class="b-other-wrap" style="display:none">
+      <label class="label">Other species name<span class="req">*</span></label>
+      <input type="text" class="b-other">
+    </div>
+    <div class="row2">
+      <div><label class="label">Species Count<span class="req">*</span></label>
+        <input type="number" class="b-count" inputmode="numeric" min="1" step="1" placeholder="e.g. 120"></div>
+      <div><label class="label">Avg. Height (feet)<span class="req">*</span></label>
+        <input type="number" class="b-height" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 4.5"></div>
+    </div>
+    <label class="label">Remark<span class="req">*</span></label>
+    <textarea class="b-remark" style="min-height:70px"></textarea>`;
+  const sel = div.querySelector('.b-species');
+  fillSelect(sel, BOOT.lists.species.map(s => ({value:s.code, label:s.name})), 'Select species');
+  sel.onchange = () => { div.querySelector('.b-other-wrap').style.display = sel.value === 'OTH' ? 'block' : 'none'; };
+  div.querySelector('.x').onclick = () => { div.remove(); renumber(); };
+  sel.value = d.species || '';
+  div.querySelector('.b-other').value = d.species_other || '';
+  div.querySelector('.b-count').value = d.count || '';
+  div.querySelector('.b-height').value = d.avg_height_ft || '';
+  div.querySelector('.b-remark').value = d.remark || '';
+  sel.onchange();
+  $('blocks').appendChild(div);
+  renumber();
+  if (!data) sel.focus();
+}
+function renumber(){
+  const all = $('blocks').querySelectorAll('.block');
+  all.forEach((b, i) => b.querySelector('.bt').textContent = 'Block ' + (i + 1));
+  $('addBlockBtn').textContent = '+ Add Species Block (' + all.length + ')';
+}
+function readBlocks(){
+  return Array.from($('blocks').querySelectorAll('.block')).map(b => ({
+    species: b.querySelector('.b-species').value,
+    species_other: b.querySelector('.b-other').value.trim(),
+    count: b.querySelector('.b-count').value,
+    avg_height_ft: b.querySelector('.b-height').value,
+    remark: b.querySelector('.b-remark').value.trim(),
+    _el: b
+  }));
+}
+
+// ── drafts (text only – files must be picked again)
+function saveDraft(show){
+  const d = { submissionId, gps, sightings, fields: {}, blocks: readBlocks().map(b => { const c = Object.assign({}, b); delete c._el; return c; }) };
+  TEXT_FIELDS.forEach(f => d.fields[f] = $(f).value);
+  store(DRAFT_KEY, d);
+  if (show) toast('Draft saved on this phone' + (files.polygon.length || files.map.length ? ' (files must be picked again)' : ''));
+}
+function restoreDraft(){
+  const d = load(DRAFT_KEY); if (!d) return;
+  submissionId = d.submissionId || submissionId; $('sid').textContent = submissionId;
+  TEXT_FIELDS.forEach(f => { if (d.fields && d.fields[f] != null) $(f).value = d.fields[f]; });
+  if (d.gps){ gps = d.gps; showGps(); $('gpsBtn').textContent = '📍 Re-capture GPS'; }
+  sightings = d.sightings || []; drawSightings();
+  $('blocks').innerHTML = ''; (d.blocks || []).forEach(b => addBlock(b)); renumber();
+  $('draftBar').style.display = 'none';
+  toast('Draft restored');
+}
+function discardDraft(){ store(DRAFT_KEY); $('draftBar').style.display = 'none'; }
+function ccbValue(){ return sightings.length ? 'yes' : ''; }
+
+// ── CCB sightings (pop-up form, saved straight to the CCB_Sightings tab)
+function openCcb(){
+  CCB.open({ parentId: submissionId, parentForm: FORM_KEY, lpc: $('lpc_id').value.trim(), gps });
+}
+CCB.onSaved = rec => {
+  sightings.push({ id: rec.sighting_id, species: rec.species_common, category: rec.category, photos: rec.photo_files.length });
+  drawSightings(); dirty = true; saveDraft(false);
+};
+function drawSightings(){
+  $('ccbList').innerHTML = sightings.map((s, i) =>
+    `<li>✓ ${i + 1}. <b>${esc(s.species)}</b> <small>· ${esc(s.category)} · ${s.photos} photo(s) · saved</small></li>`).join('');
+}
+
+// ── validation + submit
+function validate(){
+  document.querySelectorAll('.invalid').forEach(e => e.classList.remove('invalid'));
+  const errs = [], bad = el => { el.classList.add('invalid'); };
+  readSurveyor();
+  if (!surveyor){ errs.push('Surveyor name'); bad($('surveyorName')); }
+  if (!gps) errs.push('Capture GPS location');
+  if (!$('first_planting_year').value){ errs.push('Year of First Planting'); bad($('first_planting_year')); }
+  if (!$('cluster_head').value){ errs.push('Cluster Name / Head'); bad($('cluster_head')); }
+  const blocks = readBlocks();
+  if (!blocks.length) errs.push('Add at least one species block');
+  blocks.forEach((b, i) => {
+    const n = 'Block ' + (i + 1) + ': ', el = b._el;
+    if (!b.species){ errs.push(n + 'species'); bad(el.querySelector('.b-species')); }
+    if (b.species === 'OTH' && !b.species_other){ errs.push(n + 'other species name'); bad(el.querySelector('.b-other')); }
+    if (!(Number(b.count) > 0) || !Number.isInteger(Number(b.count))){ errs.push(n + 'count (whole number)'); bad(el.querySelector('.b-count')); }
+    if (!(Number(b.avg_height_ft) > 0)){ errs.push(n + 'average height'); bad(el.querySelector('.b-height')); }
+    if (!b.remark){ errs.push(n + 'remark'); bad(el.querySelector('.b-remark')); }
+  });
+  const box = $('errors');
+  if (errs.length){
+    box.innerHTML = '<b>Please complete:</b><ul>' + errs.map(e => '<li>' + esc(e) + '</li>').join('') + '</ul>';
+    box.style.display = 'block'; box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else box.style.display = 'none';
+  return errs.length ? null : blocks;
+}
+
+async function submitForm(){
+  if (submitting) return;
+  const blocks = validate(); if (!blocks) return;
+  if (!navigator.onLine){ saveDraft(false); return toast('No internet. Draft saved — submit when online.', 5000); }
+  submitting = true; $('submitBtn').disabled = true;
+  saveDraft(false);
+  try {
+    const lpc = $('lpc_id').value.trim();
+    const queue = [].concat(
+      files.polygon.map(f => [f, 'New Plot Polygon']),
+      files.map.map(f => [f, 'New Plantation Map']));
+    for (let i = 0; i < queue.length; i++){
+      const [f, work] = queue[i];
+      if (f.uploaded) continue;                         // already sent on an earlier try
+      busy(true, `Uploading file ${i + 1} of ${queue.length}…`);
+      f.uploaded = await run('uploadFile', {
+        formKey: FORM_KEY, surveyor: surveyor.name, work, lpc, submissionId,
+        fileName: f.name, mimeType: f.mimeType, data: await toBase64(f.file)
+      });
+    }
+    busy(true, 'Saving survey…');
+    const res = await run('submitMappingRedo', {
+      submission_id: submissionId,
+      timestamp_local: new Date().toISOString(),
+      device_info: navigator.userAgent,
+      surveyor_name: surveyor.name,
+      surveyor_email: surveyor.email,
+      gps,
+      first_planting_year: $('first_planting_year').value,
+      current_staff: $('current_staff').value.trim(),
+      cluster_head: $('cluster_head').value,
+      lpc_id: lpc,
+      dbc_id: $('dbc_id').value.trim(),
+      beneficiary_names: $('beneficiary_names').value.trim(),
+      species_blocks: blocks.map(b => ({ species: b.species, species_other: b.species_other, count: b.count, avg_height_ft: b.avg_height_ft, remark: b.remark })),
+      polygon_files: files.polygon.map(f => f.uploaded),
+      plantation_map_files: files.map.map(f => f.uploaded),
+      ccb_called: ccbValue(),
+      remarks: $('remarks').value.trim()
+    });
+    store(DRAFT_KEY);
+    busy(false);
+    $('doneId').textContent = 'Submission ID: ' + res.id;
+    $('done').classList.add('show');
+  } catch (err) {
+    busy(false);
+    toast('Not saved: ' + (err && err.message ? err.message : err) + ' — your entry is kept, try again.', 6000);
+  } finally {
+    submitting = false; $('submitBtn').disabled = false;
+  }
+}
+
+// auto-save every 30 s, only after the person has typed something
+// (and never over an old draft they have not restored or discarded yet)
+let dirty = false;
+document.addEventListener('input', e => { dirty = true; e.target.classList.remove('invalid'); });
+document.addEventListener('change', e => { dirty = true; e.target.classList.remove('invalid'); });
+setInterval(() => {
+  if (dirty && BOOT && !submitting && $('draftBar').style.display === 'none' && !$('done').classList.contains('show')) saveDraft(false);
+}, 30000);
+</script>
+</body>
+</html>

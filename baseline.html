@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Beneficiary Baseline Survey · Survey Manager</title>
+  <meta name="theme-color" content="#1b5e3a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script src="config.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <style>
+  :root{
+    --green:#1b5e3a; --green-2:#2e8b57; --green-soft:#e6f1ea; --field:#f3f8f4;
+    --line:#cfe1d5; --ink:#1d2b22; --muted:#5d6f63; --orange:#c96a12; --red:#c0392b;
+    --bg:#f2f3f0; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans","Segoe UI",Roboto,Arial,sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:900px;margin:0 auto;padding:14px 14px 110px}
+  .topbar{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+  .topbar h1{font-size:1.2rem;margin:0;font-weight:700}
+  .btn-back{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;color:var(--ink);text-decoration:none;font-size:.95rem}
+  .label{display:block;font-weight:600;font-size:.92rem;color:#2c4234;margin:16px 0 6px}
+  .req{color:var(--red);margin-left:3px}
+  .hint{font-style:italic;font-size:.8rem;color:var(--muted);margin:-2px 0 6px}
+  .sid{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:#f6faf7;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;word-break:break-all}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin:16px 0;overflow:hidden}
+  .card-h{background:var(--green-soft);padding:12px 16px;font-weight:700;font-size:.85rem;letter-spacing:.06em;color:#2c4234;border-bottom:1px solid var(--line)}
+  .card-b{padding:2px 16px 18px}
+  input[type=text],input[type=number],input[type=email],input[type=tel],select,textarea{
+    width:100%;font:inherit;padding:13px 14px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+  textarea{min-height:90px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green-2);outline-offset:0;background:#fff}
+  .invalid{border-color:var(--red)!important;background:#fff5f4!important}
+  .pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#f6faf7;border-radius:999px;padding:9px 16px;color:var(--green-2)}
+  .pill a{margin-left:auto;font-size:.85rem;color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;border-radius:9px;padding:12px 18px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .btn-primary{background:var(--green);color:#fff;border-color:var(--green);font-weight:600}
+  .btn-orange{border-color:var(--orange);color:var(--orange)}
+  .btn-dashed{width:100%;border:1.5px dashed var(--green-2);color:var(--green-2);font-weight:600;background:#fff}
+  .btn:disabled{opacity:.55}
+  .gps-box{margin-top:10px;font-size:.88rem;background:#f6faf7;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .gps-box.warn{border-color:var(--orange);background:#fff8ef}
+  .upload{display:block;border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;cursor:pointer;background:#fbfdfb;color:var(--green-2);font-weight:600}
+  .upload small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
+  .upload input{display:none}
+  .files{list-style:none;padding:0;margin:8px 0 0}
+  .files li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:.88rem;background:#fff}
+  .files li span{flex:1;word-break:break-all}
+  .x{border:0;background:none;color:var(--red);font-size:1.3rem;line-height:1;cursor:pointer;padding:0 4px}
+  .block{border:1px solid var(--line);border-radius:10px;background:#f8fbf9;padding:4px 14px 14px;margin:12px 0}
+  .block-h{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .block-h b{font-family:ui-monospace,Consolas,monospace;color:var(--green-2);font-size:.9rem}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:flex;gap:8px}
+  .seg label{flex:1;text-align:center;border:1px solid var(--line);border-radius:8px;padding:11px;cursor:pointer;background:var(--field)}
+  .seg input{display:none}
+  .seg input:checked+span{font-weight:700;color:var(--green)}
+  .seg label:has(input:checked){border-color:var(--green-2);background:#e9f5ee}
+  .bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;z-index:5}
+  .bottom .btn-primary{flex:1;font-size:1.05rem}
+  .overlay{position:fixed;inset:0;background:rgba(20,40,28,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:14px;padding:22px;max-width:420px;width:100%;text-align:center}
+  .spinner{width:38px;height:38px;border:4px solid var(--green-soft);border-top-color:var(--green);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#263a2e;color:#fff;padding:10px 16px;border-radius:8px;font-size:.9rem;display:none;z-index:30;max-width:90%}
+  .errors{background:#fff5f4;border:1px solid #f0c4bf;color:#8e2a1f;border-radius:10px;padding:10px 14px;font-size:.9rem;display:none}
+  .errors ul{margin:6px 0 0 18px;padding:0}
+  @media (max-width:520px){ .row2{grid-template-columns:1fr} }
+</style>
+
+  <style>
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{border:1px solid var(--line);background:var(--field);border-radius:999px;padding:8px 16px;font:inherit;font-size:.95rem;cursor:pointer;color:var(--ink)}
+    .chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+    .fw.bad .chips .chip{border-color:var(--red)}
+    .fw.bad > .label{color:var(--red)}
+    .fw.bad .ph-btns label,.fw.bad .kml-btn{border-color:var(--red)}
+    .gps-chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:1px solid var(--green);color:var(--green);background:#fff;border-radius:999px;padding:5px 12px;font-size:.85rem;cursor:pointer}
+    .auto-chip{border:1px solid var(--line);background:#f6faf7;border-radius:999px;padding:9px 16px;color:var(--green-2)}
+    .area-row{display:flex;gap:10px}
+    .area-row input{flex:1}
+    .area-row select{width:150px;flex:0 0 150px}
+    .area-note{font-size:.8rem;color:var(--muted);margin-top:4px}
+    .dob-row{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:8px}
+    .ph-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .ph-btns label,.kml-btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;padding:13px;cursor:pointer;font-weight:600}
+    .ph-btns input,.kml-btn input{display:none}
+    .ph-cam{background:var(--green);color:#fff;border:1px solid var(--green)}
+    .ph-gal{border:1px solid var(--line);background:#fff;color:var(--ink)}
+    .kml-btn{border:1.5px solid var(--orange);color:var(--orange);background:#fff}
+    .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .thumb{position:relative;width:78px;height:78px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;text-align:center;padding:4px;word-break:break-all}
+    .thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+    .thumb button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:1;z-index:2}
+    .ph-count{text-align:right;font-size:.8rem;color:var(--muted);margin-top:6px}
+    .kml-status{margin-top:10px;border-radius:8px;padding:10px 12px;font-size:.9rem}
+    .kml-status.ok{background:#e9f5ee;border:1px solid #9fd0b0;color:#1b5e3a}
+    .kml-status.bad{background:#fff5f4;border:1px solid #f0c4bf;color:#8e2a1f}
+    .dbc-row{display:flex;gap:10px}
+    .dbc-row input{flex:1;font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--green-2)}
+    .hidden{display:none!important}
+    @media (max-width:520px){ .area-row select{width:120px;flex-basis:120px} }
+  </style>
+</head>
+<body data-url="index.html" data-form="baseline">
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="btn-back" href="index.html">← Back</a>
+    <h1>Beneficiary Baseline Survey</h1>
+  </div>
+
+  <div id="draftBar" class="gps-box warn" style="display:none;margin-bottom:10px">
+    A saved draft was found on this phone (files must be added again).
+    <button class="btn" type="button" onclick="restoreDraft()">Restore</button>
+    <button class="btn" type="button" onclick="discardDraft()">Discard</button>
+  </div>
+
+  <span class="label" style="margin-top:0">Submission ID</span>
+  <div class="sid" id="sid"></div>
+
+  <div class="errors" id="errors"></div>
+
+  <div id="form"></div>
+</div>
+
+<div class="bottom">
+  <button class="btn" type="button" onclick="saveDraft(true)">Save Draft</button>
+  <button class="btn btn-primary" type="button" id="submitBtn" onclick="submitForm()">Submit Survey</button>
+</div>
+
+<div class="overlay" id="done"><div class="modal">
+  <div style="font-size:2.4rem">✅</div>
+  <h3 style="margin:6px 0">Baseline survey submitted</h3>
+  <div id="doneDbc" style="font-family:ui-monospace,Consolas,monospace;font-size:1.4rem;font-weight:700;color:#1b5e3a;margin:6px 0"></div>
+  <p class="sid" id="doneId" style="text-align:left"></p>
+  <div style="display:flex;gap:10px;margin-top:14px">
+    <a class="btn" style="flex:1;text-decoration:none" href="index.html">Home</a>
+    <a class="btn btn-primary" style="flex:1;text-decoration:none" href="baseline.html">New entry</a>
+  </div>
+</div></div>
+
+<!-- Shared pieces for every form page: overlays + helper functions + surveyor picker -->
+<div class="overlay" id="busy"><div class="modal"><div class="spinner"></div><div id="busyText">Saving…</div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let BOOT = null, surveyor = null;
+
+function newId(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random()*16|0; return (c==='x'?r:(r&0x3|0x8)).toString(16); });
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg, ms){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms||2500); }
+function busy(on, text){ $('busy').classList.toggle('show', on); if (text) $('busyText').textContent = text; }
+// talks to the Apps Script in the background (no Google login needed)
+async function run(fn, arg){
+  let r;
+  try {
+    r = await fetch(window.SM_API_URL, {
+      method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, arg: arg })
+    });
+  } catch (e) { throw new Error('No connection to the server — check the internet'); }
+  const text = await r.text();
+  let j;
+  try { j = JSON.parse(text); }
+  catch (e) { throw new Error('The server did not answer correctly — check SM_API_URL in config.js and deploy the script as a New version'); }
+  if (!j.ok) throw new Error(j.error || 'Server error');
+  return j.result;
+}
+function store(k, v){ try { v===undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function load(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+function fillSelect(sel, items, placeholder){
+  sel.innerHTML = '<option value="">— ' + placeholder + ' —</option>' +
+    items.map(i => typeof i === 'string' ? `<option>${esc(i)}</option>` : `<option value="${esc(i.value)}">${esc(i.label)}</option>`).join('');
+}
+function toBase64(blob){
+  return new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = fail; r.readAsDataURL(blob); });
+}
+function guessMime(n){
+  const e = (n.split('.').pop() || '').toLowerCase();
+  return ({kml:'application/vnd.google-earth.kml+xml',kmz:'application/vnd.google-earth.kmz',geojson:'application/geo+json',
+           json:'application/json',gpx:'application/gpx+xml',zip:'application/zip',pdf:'application/pdf',
+           jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',heic:'image/heic'})[e] || 'application/octet-stream';
+}
+function todayLocal(){ const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+
+// ── surveyor (typed by hand; names from the Surveyors tab are only suggestions)
+//    needs #surveyorName, #surveyorList (datalist) and #surveyorEmail on the page.
+//    The email is CHOSEN from a list (signed-in account, Surveyors tab emails, or
+//    "Other" to type one) – nothing is filled in from the Google login by itself.
+const OTHER_EMAIL = '__other__';
+function tidyName(v){
+  return String(v || '').replace(/\s+/g, ' ').trim()
+    .split(' ').map(w => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
+}
+function knownByName(n){
+  n = tidyName(n).toLowerCase();
+  return (BOOT && BOOT.surveyors || []).find(s => s.name.toLowerCase() === n) || null;
+}
+function chosenEmail(){
+  const sel = $('surveyorEmailSel');
+  if (!sel) return $('surveyorEmail').value.trim();
+  return sel.value === OTHER_EMAIL ? $('surveyorEmail').value.trim() : sel.value;
+}
+function setEmail(v){                        // select it in the list, or put it under "Other"
+  const sel = $('surveyorEmailSel'), inp = $('surveyorEmail');
+  v = String(v || '').trim();
+  if (!v){ sel.value = ''; inp.value = ''; }
+  else if (Array.from(sel.options).some(o => o.value.toLowerCase() === v.toLowerCase())){
+    sel.value = Array.from(sel.options).find(o => o.value.toLowerCase() === v.toLowerCase()).value; inp.value = '';
+  } else { sel.value = OTHER_EMAIL; inp.value = v; }
+  inp.style.display = sel.value === OTHER_EMAIL ? 'block' : 'none';
+}
+function readSurveyor(){
+  const name = tidyName($('surveyorName').value);
+  const email = chosenEmail();
+  store('sm_surveyor', { name: name, email: email });
+  if (!name){ surveyor = null; return null; }
+  const known = knownByName(name);
+  surveyor = { name: known ? known.name : name, email: email, role: known ? known.role : '' };
+  return surveyor;
+}
+function setupSurveyor(){
+  $('surveyorList').innerHTML = (BOOT.surveyors || []).map(s => `<option value="${esc(s.name)}">`).join('');
+
+  // build the email chooser just above the existing email box
+  const inp = $('surveyorEmail');
+  const sel = document.createElement('select');
+  sel.id = 'surveyorEmailSel';
+  const seen = {}, opts = [];
+  const add = (v, label) => { const k = v.toLowerCase(); if (v && !seen[k]){ seen[k] = 1; opts.push({ value: v, label }); } };
+  if (BOOT.email) add(BOOT.email, BOOT.email + '  (signed in on this phone)');
+  (BOOT.surveyors || []).forEach(s => add(s.email, s.email + '  — ' + s.name));
+  fillSelect(sel, opts, 'Select email');
+  sel.insertAdjacentHTML('beforeend', `<option value="${OTHER_EMAIL}">Other email (type it)…</option>`);
+  inp.parentNode.insertBefore(sel, inp);
+  inp.placeholder = 'Type the email address';
+  inp.style.marginTop = '8px';
+  inp.style.display = 'none';
+
+  // only what this phone used last time is filled in – never the Google login
+  const saved = load('sm_surveyor') || {};
+  $('surveyorName').value = saved.name || '';
+  setEmail(saved.email || '');
+
+  sel.addEventListener('change', () => {
+    delete sel.dataset.auto;
+    inp.style.display = sel.value === OTHER_EMAIL ? 'block' : 'none';
+    if (sel.value === OTHER_EMAIL) inp.focus();
+    readSurveyor();
+  });
+  inp.addEventListener('input', readSurveyor);
+  ['input', 'change'].forEach(ev => $('surveyorName').addEventListener(ev, readSurveyor));
+
+  // after typing a name: tidy it, and suggest that person's email if none is chosen yet
+  $('surveyorName').addEventListener('blur', () => {
+    const known = knownByName($('surveyorName').value);
+    if (sel.dataset.auto && (!known || known.email.toLowerCase() !== chosenEmail().toLowerCase())){ setEmail(''); delete sel.dataset.auto; }
+    if (known && known.email && !chosenEmail()){ setEmail(known.email); sel.dataset.auto = '1'; }
+    $('surveyorName').value = known ? known.name : tidyName($('surveyorName').value);
+    readSurveyor();
+  });
+  readSurveyor();
+}
+</script>
+
+
+<script>
+const FORM_KEY = document.body.dataset.form;
+const DRAFT_KEY = 'sm_draft_' + FORM_KEY;
+const YN = [['yes', 'Yes'], ['no', 'No']];
+const MIN_POLY_SQM = 1000;
+
+let gps = null, submissionId = newId(), submitting = false, dirty = false;
+let V = { land_total_unit: 'bigha_wb', land_plantation_unit: 'bigha_wb' };
+const FILES = { gps_kml: [], paper_map: [], gps_photo: [], land_document: [] };   // {blob,name,mimeType,size,url,uploaded,poly}
+
+const ST = () => V.stakeholder_type || '';
+const isInd = () => ST() === 'individual';
+const byST = (map, dflt) => () => map[ST()] || dflt;
+
+// ── the form, section by section (same order, options and stored values as the old app)
+const SPEC = [
+  { title: 'STAKEHOLDER TYPE', fields: [
+    { id: 'stakeholder_type', label: 'Stakeholder Type', type: 'select', req: true,
+      opts: [['individual', 'Individual'], ['tea_garden', 'Tea Garden (TG)'], ['gram_panchayat', 'Gram Panchayat (GP)'], ['institution', 'Other Institution']] }
+  ]},
+  { title: 'LOCATION', fields: [
+    { id: 'district_code', label: 'District', type: 'district', req: true, gpsFill: true },
+    { id: 'block_circle_code', label: 'Block', type: 'block', req: true, gpsFill: true },
+    { id: 'gp_name', label: 'Gram Panchayat', type: 'text', req: true, gpsFill: true },
+    { id: 'village_name', label: 'Village', type: 'text', req: true, gpsFill: true }
+  ]},
+  { title: 'LANDOWNER / ENTITY DETAILS', fields: [
+    { id: 'entity_name', type: 'text', req: true,
+      label: byST({ tea_garden: 'Name of Tea Garden', gram_panchayat: 'Name of Gram Panchayat', institution: 'Name of Institution' }, 'Name of Beneficiary') },
+    { id: 'signatory_name', type: 'text', req: true,
+      label: byST({ tea_garden: 'Authorised Person / Signatories', gram_panchayat: 'GP Pradhan / Secretary Name', institution: 'Signatory Name' }, 'Signatory / Authorised Person') },
+    { id: 'state_name', label: 'State (auto-filled)', type: 'state' },
+    { id: 'aadhaar_number', type: 'aadhaar',
+      label: byST({ tea_garden: 'GSTIN / CIN', gram_panchayat: 'GP Registration No.', institution: 'Registration No.' }, 'Aadhaar No. (XXXX-XXXX-XXXX)') },
+    { id: 'other_id', label: 'Other ID — if no Aadhaar (Voter ID / PAN / Ration Card)', type: 'text', hint: 'e.g. Voter ID, PAN Card, Ration Card, Passport number',
+      show: () => !((isInd() || ST() === 'tea_garden') && String(V.aadhaar_number || '').trim()) },
+    { id: 'dob', label: 'Date of Birth', type: 'dob', show: isInd },
+    { id: 'gender', label: 'Gender', type: 'select', req: true, opts: [['male', 'Male'], ['female', 'Female'], ['other', 'Other']] },
+    { id: 'mobile', label: 'Mobile Number (XXX-XXX-XXXX)', type: 'phone', req: true },
+    { id: 'livelihood', label: 'Family Source of Income / Key Livelihood', type: 'select', show: isInd,
+      opts: [['agriculture', 'Agriculture / Related'], ['business', 'Business'], ['job', 'Job'], ['labour', 'Labour'], ['retired', 'Retired'], ['unemployed', 'Unemployed']] }
+  ]},
+  { title: 'TEA GARDEN DETAILS', show: () => ST() === 'tea_garden', fields: [
+    { id: 'tg_ownership', label: 'Ownership', type: 'select', opts: [['single', 'Single'], ['multiple', 'Multiple']] },
+    { id: 'tg_lease_years_remaining', label: 'Years Remaining on Lease', type: 'number', int: true,
+      hint: 'Lease must have at least 33 years remaining to be eligible for this 40-year project' },
+    { id: 'tg_fallow_duration', label: 'How long has the proposed land been fallow / degraded?', type: 'text' },
+    { id: 'tg_fallow_cause', label: 'Causes of land being degraded / fallow', type: 'textarea' },
+    { id: 'tg_tea_practice', label: 'Land Preparation Practice during Tea Cultivation', type: 'select', opts: [['zero_tillage', 'Zero Tillage'], ['tillage_as_reqd', 'Tillage as Required']] },
+    { id: 'tg_organic', label: 'Organic or Inorganic Practice in Tea Cultivation', type: 'select', opts: [['organic', 'Organic'], ['inorganic', 'Inorganic'], ['both', 'Both']] },
+    { id: 'tg_associate_crop', label: 'Associate crop cultivated with tea?', type: 'select', opts: YN },
+    { id: 'tg_associate_crop_name', label: 'If yes, name of crop', type: 'text', show: () => V.tg_associate_crop === 'yes' },
+    { id: 'tg_shade_trees', label: 'Sufficient shade trees in garden?', type: 'select', opts: YN },
+    { id: 'tg_shade_scope', label: 'Scope for shade tree plantation?', type: 'select', opts: YN }
+  ]},
+  { title: 'GP / INSTITUTION DETAILS', show: () => ['gram_panchayat', 'institution'].indexOf(ST()) !== -1, fields: [
+    { id: 'inst_ref_number', type: 'text', label: byST({ gram_panchayat: 'NOC Reference Number', institution: 'MoU Reference Number' }, 'Reference Number') }
+  ]},
+  { title: 'PROJECT COMMITMENT', show: () => !isInd(), fields: [
+    { id: 'commitment_40yr', label: 'Willing to commit land for plantation and maintenance for 40 years?', type: 'select', req: true, opts: YN }
+  ]},
+  { title: 'LAND DETAILS', fields: [
+    { id: 'land_total', label: 'Total Land Owned by Family', type: 'area', req: true },
+    { id: 'land_plantation', label: 'Planting Area', type: 'area', req: true },
+    { id: 'land_doc_available', label: 'Land Document Available?', type: 'select', opts: YN },
+    { id: 'landowner_relationship', label: 'Relationship with Landowner', type: 'select', show: isInd,
+      opts: [['self', 'Self'], ['parent', 'Parent'], ['grandparent', 'Grandparent'], ['spouse', 'Husband / Wife'], ['other', 'Other']] },
+    { id: 'previous_land_status', label: 'Previous Land Use Status (select all that apply)', type: 'many', req: true,
+      opts: [['fallow_cropland', 'Fallow Cropland'], ['barren', 'Barren Land'], ['grassland', 'Grassland'], ['forest', 'Forest (10+ years ago)'],
+             ['scrub', 'Scrub / Weed / Invasive'], ['former_tea', 'Former Tea Garden'], ['other', 'Other']] },
+    { id: 'existing_trees_count', label: 'No. of Woody Trees (0 if none)', type: 'number', int: true },
+    { id: 'bamboo_present', label: 'Bamboo on Land?', type: 'one', opts: YN }
+  ]},
+  { title: 'SITE CONDITIONS', fields: [
+    { id: 'livestock_grazing', label: 'Livestock Grazing on Land?', type: 'one', opts: YN },
+    { id: 'livestock_count', label: 'Livestock Count', type: 'one', show: () => V.livestock_grazing === 'yes',
+      opts: [['lt5', '< 5'], ['5_10', '5–10'], ['10_20', '10–20'], ['20_50', '20–50'], ['50p', '50+']] },
+    { id: 'livestock_type', label: 'Livestock Type', type: 'many', show: () => V.livestock_grazing === 'yes',
+      opts: [['cow', 'Cow'], ['goat', 'Goat'], ['buffalo', 'Buffalo'], ['other', 'Other']] },
+    { id: 'wildlife_risk', label: 'Risk of Wild Animals? (select all)', type: 'many', none: 'none',
+      opts: [['none', 'None'], ['elephant', 'Elephant'], ['boar', 'Wild Boar'], ['deer', 'Deer'], ['leopard', 'Leopard'], ['monkey', 'Monkey']] },
+    { id: 'water_source', label: 'Water Source Available for Plantation (select all)', type: 'many', none: 'none',
+      opts: [['none', 'None'], ['river', 'River'], ['stream_canal', 'Stream / Canal'], ['tubewell', 'Tubewell / Shallow well'], ['borewell', 'Borewell'],
+             ['submersible', 'Submersible Pump'], ['pond_wetland', 'Pond / Wetland'], ['well', 'Well']] },
+    { id: 'water_seasonal', label: 'Water Availability', type: 'one',
+      opts: [['year_round', 'Year round (no dry period)'], ['1_3mo', 'Dry for 1–3 months'], ['3_6mo', 'Dry for 3–6 months'], ['6p_mo', 'Dry for 6+ months']] },
+    { id: 'road_through_land', label: 'Road / Movement through the Land? (select all)', type: 'many', none: 'none',
+      opts: [['none', 'None'], ['people', 'People (foot traffic)'], ['livestock', 'Livestock'], ['tractor', 'Tractor'], ['other_vehicle', 'Other Vehicle']] },
+    { id: 'flood_risk', label: 'Land near river / flood risk?', type: 'select', opts: YN, show: () => ST() === 'tea_garden' },
+    { id: 'flood_water_height', label: 'Height of water in extreme flood condition', type: 'text', show: () => ST() === 'tea_garden' && V.flood_risk === 'yes' },
+    { id: 'other_risks', label: 'Any other risks involved', type: 'textarea' }
+  ]},
+  { title: 'UPLOADS', fields: [
+    { id: 'gps_kml', label: 'Land Polygon KML', type: 'kml', req: true,
+      hint: 'Mandatory polygon (> 1000 m²) — KML, KMZ or GeoJSON from your mapping app; pick it from phone storage, Drive or computer' },
+    { id: 'paper_map', label: 'Paper Map (JPG)', type: 'files', max: 1, accept: 'image/*', hint: 'Photo of the hand-drawn / paper map of the land (optional)' },
+    { id: 'gps_photo', label: 'GPS Land Photo', type: 'files', max: 20, accept: 'image/*,application/pdf', hint: 'Optional — timestamped photos of the land parcel' },
+    { id: 'land_document', label: 'Land Document Upload (multiple pages: combine as JPG or PDF)', type: 'files', max: 20, req: true,
+      accept: 'image/*,application/pdf', hint: 'JPG or PDF — up to 20 files (pages, photos of document)' }
+  ]},
+  { title: 'SURVEY META', fields: [
+    { id: 'dbc_id', label: 'DB Code (DBC)', type: 'dbc', hint: 'Auto-generated from District + Block after both are selected' },
+    { id: 'site_observations', label: 'Site Observations', type: 'many', req: true, none: 'no_issue',
+      opts: [['inside_grass', 'Inside: grass cut / collect'], ['outside_near_fence', 'Outside: cattle near fence'], ['inside_grazing', 'Inside: unauthorised grazing'],
+             ['fencing_damaged', 'Fencing damaged / breached'], ['no_issue', 'No grazing issues observed']] },
+    { id: 'remarks', label: 'Remarks', type: 'textarea' },
+    { id: 'leakage_notes', label: 'Additional notes', type: 'textarea' },
+    { id: 'surveyor', label: 'Surveyor', type: 'surveyor', req: true }
+  ]}
+];
+const FIELDS = {}, SECTION_OF = {};
+SPEC.forEach((s, si) => s.fields.forEach(f => { FIELDS[f.id] = f; SECTION_OF[f.id] = si; }));
+const UPLOAD_WORK = { gps_kml: 'Land Polygon KML', paper_map: 'Paper Map', gps_photo: 'GPS Land Photos', land_document: 'Land Documents' };
+
+// ── helpers
+const labelOf = f => typeof f.label === 'function' ? f.label() : f.label;
+const shown = f => (!SPEC[SECTION_OF[f.id]].show || SPEC[SECTION_OF[f.id]].show()) && (!f.show || f.show());
+const fmtPhone = r => { const d = r.replace(/\D/g, '').slice(0, 10); return d.length <= 3 ? d : d.length <= 6 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6); };
+const fmtAadhaar = r => { const d = r.replace(/\D/g, '').slice(0, 12); return d.length <= 4 ? d : d.length <= 8 ? d.slice(0, 4) + '-' + d.slice(4) : d.slice(0, 4) + '-' + d.slice(4, 8) + '-' + d.slice(8); };
+const unitSqm = u => (BOOT.lists.landUnits[u] || { sqm: 1 }).sqm;
+const fmtNum = n => Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+// ── draw
+function render(){
+  $('form').innerHTML = SPEC.map((s, si) => `
+    <div class="card" id="sec_${si}"><div class="card-h">${esc(s.title)}</div><div class="card-b">
+      ${s.fields.map(fieldHtml).join('')}
+    </div></div>`).join('');
+  afterDraw();
+  setupSurveyor();
+  refresh();
+}
+function fieldHtml(f){
+  const lab = `<span class="label" id="lab_${f.id}">${esc(labelOf(f))}${f.req ? '<span class="req">*</span>' : ''}</span>` + (f.hint ? `<div class="hint">${esc(f.hint)}</div>` : '');
+  const val = V[f.id] == null ? '' : V[f.id];
+  const gpsChip = f.gpsFill ? `<div><span class="gps-chip" onclick="gpsAutofill('${f.id}')">📍 Auto-fill from GPS</span></div>` : '';
+  let body = '';
+  switch (f.type){
+    case 'select': body = `<select data-f="${f.id}"><option value="">— Select —</option>` +
+      f.opts.map(o => `<option value="${o[0]}" ${val === o[0] ? 'selected' : ''}>${esc(o[1])}</option>`).join('') + `</select>`; break;
+    case 'district': case 'block': body = `<select data-f="${f.id}"></select>`; break;
+    case 'text': body = `<input type="text" data-f="${f.id}" value="${esc(val)}">`; break;
+    case 'number': body = `<input type="number" data-f="${f.id}" min="0" step="${f.int ? 1 : 'any'}" inputmode="${f.int ? 'numeric' : 'decimal'}" value="${esc(val)}">`; break;
+    case 'textarea': body = `<textarea data-f="${f.id}">${esc(val)}</textarea>`; break;
+    case 'phone': body = `<input type="tel" data-f="${f.id}" maxlength="12" placeholder="XXX-XXX-XXXX" value="${esc(val)}">`; break;
+    case 'aadhaar': body = `<input type="text" data-f="${f.id}" placeholder="XXXX-XXXX-XXXX" value="${esc(val)}">`; break;
+    case 'state': body = `<div class="auto-chip" id="stateChip"></div>`; break;
+    case 'dob': {
+      const [dd, mm, yy] = String(val || '--').split('-');
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const opt = (v, t, cur) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
+      let y = ''; for (let i = new Date().getFullYear(); i >= 1930; i--) y += opt(String(i), i, yy);
+      body = `<div class="dob-row" data-dob="1">
+        <select data-dob-part="d"><option value="">DD</option>${Array.from({ length: 31 }, (_, i) => { const v = String(i + 1).padStart(2, '0'); return opt(v, v, dd); }).join('')}</select>
+        <select data-dob-part="m"><option value="">MM</option>${months.map((n, i) => { const v = String(i + 1).padStart(2, '0'); return opt(v, v + ' ' + n, mm); }).join('')}</select>
+        <select data-dob-part="y"><option value="">YYYY</option>${y}</select></div>`; break; }
+    case 'area': {
+      const u = V[f.id + '_unit'] || 'bigha_wb', raw = V[f.id + '_raw'] == null ? '' : V[f.id + '_raw'];
+      body = `<div class="area-row"><input type="number" min="0" step="any" inputmode="decimal" placeholder="0" data-area="${f.id}" value="${esc(raw)}">
+        <select data-area-unit="${f.id}">${Object.keys(BOOT.lists.landUnits).map(k => `<option value="${k}" ${k === u ? 'selected' : ''}>${esc(BOOT.lists.landUnits[k].label)}</option>`).join('')}</select></div>
+        <div class="area-note" id="note_${f.id}"></div>`; break; }
+    case 'one': case 'many': {
+      const cur = f.type === 'many' ? (V[f.id] || []) : [V[f.id]];
+      body = `<div class="chips" data-chips="${f.id}">` + f.opts.map(o =>
+        `<button type="button" class="chip ${cur.indexOf(o[0]) !== -1 ? 'on' : ''}" data-v="${o[0]}">${esc(o[1])}</button>`).join('') + `</div>`; break; }
+    case 'kml': body = `<label class="kml-btn">🗺️ Upload polygon file (KML / KMZ / GeoJSON)<input type="file" data-up="gps_kml"></label>
+        <div id="kmlStatus"></div><div class="thumbs" id="thumbs_gps_kml"></div>`; break;
+    case 'files': {
+      const multi = f.max > 1 ? 'multiple' : '';
+      body = `<div class="ph-btns">
+        <label class="ph-cam">📷 Take Photo<input type="file" accept="image/*" capture="environment" data-up="${f.id}"></label>
+        <label class="ph-gal">🖼 Gallery / File<input type="file" accept="${f.accept}" ${multi} data-up="${f.id}"></label></div>
+        <div class="thumbs" id="thumbs_${f.id}"></div><div class="ph-count" id="count_${f.id}"></div>`; break; }
+    case 'dbc': body = `<div class="dbc-row"><input type="text" id="dbcBox" readonly value="${esc(V.dbc_preview || 'Auto — select District + Block first')}">
+        <button class="btn btn-primary" type="button" onclick="generateDbc()">🔄 Generate</button></div>
+        <div class="hint" style="margin-top:4px">Legacy 2022-23 DBCs (&lt; 1000000) were assigned manually and are not in this sequence. The final DBC is fixed when the survey is submitted.</div>`; break;
+    case 'surveyor': body = `<input type="text" id="surveyorName" list="surveyorList" placeholder="Type your full name" autocomplete="name" autocapitalize="words">
+        <datalist id="surveyorList"></datalist>
+        <label class="label" for="surveyorEmail">Surveyor Email</label>
+        <input type="email" id="surveyorEmail" placeholder="name@example.com (optional)" autocomplete="email" inputmode="email">`; break;
+  }
+  return `<div class="fw" id="w_${f.id}">${lab}${body}${gpsChip}</div>`;
+}
+function afterDraw(){
+  const dsel = document.querySelector('[data-f="district_code"]'), d = BOOT.lists.adminDistricts;
+  fillSelect(dsel, Object.keys(d).map(k => ({ value: k, label: d[k].label + ' (' + k + ')' })), 'Select');
+  dsel.value = V.district_code || '';
+  fillBlocks();
+  Object.keys(FILES).forEach(drawFiles);
+}
+function fillBlocks(){
+  const sel = document.querySelector('[data-f="block_circle_code"]');
+  const d = BOOT.lists.adminDistricts[V.district_code];
+  fillSelect(sel, d ? Object.keys(d.blocks).map(k => ({ value: k, label: d.blocks[k] + ' (' + k + ')' })) : [], 'Select');
+  if (d && d.blocks[V.block_circle_code]) sel.value = V.block_circle_code; else { V.block_circle_code = ''; sel.value = ''; }
+}
+// labels, visibility, state chip, area notes – everything that depends on other answers
+function refresh(){
+  SPEC.forEach((s, si) => { $('sec_' + si).classList.toggle('hidden', !!(s.show && !s.show())); });
+  Object.values(FIELDS).forEach(f => {
+    $('w_' + f.id).classList.toggle('hidden', !shown(f));
+    if (typeof f.label === 'function') $('lab_' + f.id).innerHTML = esc(labelOf(f)) + (f.req ? '<span class="req">*</span>' : '');
+  });
+  const dist = BOOT.lists.adminDistricts[V.district_code];
+  $('stateChip').textContent = dist ? (dist.state === 'WB' ? 'WB — West Bengal' : dist.state) : '— select district first —';
+  // a box that now has an answer (typed or filled automatically) is no longer marked red
+  document.querySelectorAll('.fw.bad').forEach(w => {
+    const id = w.id.slice(2), f = FIELDS[id]; if (!f) return;
+    const v = f.type === 'area' ? V[id + '_raw'] : V[id];
+    if (Array.isArray(v) ? v.length : String(v == null ? '' : v).trim()){ w.classList.remove('bad'); w.querySelectorAll('.invalid').forEach(e => e.classList.remove('invalid')); }
+  });
+  ['land_total', 'land_plantation'].forEach(k => {
+    const raw = parseFloat(V[k + '_raw']);
+    $('note_' + k).textContent = isFinite(raw) ? '= ' + fmtNum(raw * unitSqm(V[k + '_unit'] || 'bigha_wb')) + ' m²' : '';
+  });
+}
+
+// ── one listener for clicks / typing inside the form
+$('form').addEventListener('click', e => {
+  const chip = e.target.closest('.chip'); if (!chip) return;
+  const id = chip.parentNode.dataset.chips, v = chip.dataset.v, f = FIELDS[id];
+  if (f.type === 'one') V[id] = V[id] === v ? '' : v;
+  else {
+    let a = V[id] = V[id] || [];
+    const i = a.indexOf(v);
+    if (i !== -1) a.splice(i, 1);
+    else if (f.none && v === f.none) V[id] = [v];                 // "None" clears the others
+    else { if (f.none) V[id] = a = a.filter(x => x !== f.none); a.push(v); }
+  }
+  const cur = f.type === 'many' ? V[id] : [V[id]];
+  chip.parentNode.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', cur.indexOf(c.dataset.v) !== -1));
+  $('w_' + id).classList.remove('bad'); dirty = true; refresh();
+});
+$('form').addEventListener('input', onInput);
+$('form').addEventListener('change', onInput);
+function onInput(e){
+  const t = e.target; dirty = true; t.classList.remove('invalid');
+  const w = t.closest('.fw'); if (w) w.classList.remove('bad');
+  if (t.dataset.up){ if (e.type === 'change') addFiles(t.dataset.up, t); return; }
+  if (t.dataset.f){
+    const id = t.dataset.f;
+    if (id === 'mobile') t.value = fmtPhone(t.value);
+    if (id === 'aadhaar_number') t.value = (!ST() || isInd()) ? fmtAadhaar(t.value) : t.value.toUpperCase().replace(/[^A-Z0-9\/\-\s]/g, '').slice(0, 30);
+    const before = V[id]; V[id] = t.value;
+    if (id === 'district_code' && before !== t.value){ fillBlocks(); clearDbc(); }
+    if (id === 'block_circle_code' && before !== t.value) clearDbc();
+    if (id === 'entity_name' && isInd()){                           // signatory = beneficiary for individuals
+      const sig = document.querySelector('[data-f="signatory_name"]');
+      if (!V.signatory_name || V.signatory_name === before){ sig.value = t.value; V.signatory_name = t.value; }
+    }
+    if (id === 'stakeholder_type' && t.value && t.value !== 'individual' && !V.gender){   // entities default to "Other"
+      V.gender = 'other'; document.querySelector('[data-f="gender"]').value = 'other';
+    }
+    if (id === 'aadhaar_number' && !FIELDS.other_id.show()) { V.other_id = ''; document.querySelector('[data-f="other_id"]').value = ''; }
+  }
+  else if (t.dataset.area){ V[t.dataset.area + '_raw'] = t.value; }
+  else if (t.dataset.areaUnit){ V[t.dataset.areaUnit + '_unit'] = t.value; }
+  else if (t.dataset.dobPart){
+    const p = t.parentNode, g = k => p.querySelector(`[data-dob-part="${k}"]`).value;
+    V.dob = g('d') && g('m') && g('y') ? g('d') + '-' + g('m') + '-' + g('y') : '';
+  }
+  refresh();
+}
+
+// ── GPS auto-fill (phone location → OpenStreetMap address → District / Block / GP / Village)
+async function gpsAutofill(fieldId){
+  if (!navigator.geolocation) return toast('GPS not available on this device');
+  toast('Getting location…', 8000);
+  try {
+    const pos = await new Promise((ok, fail) => navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }));
+    gps = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy };
+    let a = {};
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${gps.lat}&lon=${gps.lng}&format=json&zoom=14&addressdetails=1`, { headers: { 'Accept-Language': 'en' } });
+      a = (await r.json()).address || {};
+    } catch (e) {}
+    const norm = s => String(s || '').toLowerCase().replace(/\s*-\s*ii\b|\s+ii\b/g, '2').replace(/\s*-\s*i\b|\s+i\b/g, '1').replace(/[^a-z0-9]/g, '');
+    const parts = Object.values(a).map(norm);
+    const D = BOOT.lists.adminDistricts;
+    let found = [];
+    if (!V.district_code){
+      const dk = Object.keys(D).find(k => parts.some(p => p && p.indexOf(norm(D[k].label)) !== -1));
+      if (dk){ V.district_code = dk; document.querySelector('[data-f="district_code"]').value = dk; fillBlocks(); found.push(D[dk].label); }
+    }
+    if (V.district_code && !V.block_circle_code){
+      const bl = D[V.district_code].blocks;
+      const bk = Object.keys(bl).find(k => norm(bl[k]).length > 2 && parts.some(p => p && p.indexOf(norm(bl[k])) !== -1));
+      if (bk){ V.block_circle_code = bk; document.querySelector('[data-f="block_circle_code"]').value = bk; found.push(bl[bk]); }
+    }
+    // GP / Village: only the box whose button was tapped, and only if it is still empty
+    const guess = { gp_name: a.county || a.municipality || '', village_name: a.village || a.hamlet || a.town || a.suburb || '' };
+    if (guess[fieldId] && !V[fieldId]){
+      V[fieldId] = guess[fieldId]; document.querySelector(`[data-f="${fieldId}"]`).value = guess[fieldId]; found.push(guess[fieldId]);
+    }
+    dirty = true; refresh();
+    toast('📍 ' + gps.lat.toFixed(5) + ', ' + gps.lng.toFixed(5) + (found.length ? ' — filled: ' + found.join(', ') : ' — fill manually') + '. Please check.', 6000);
+  } catch (e) { toast('GPS failed: ' + (e.message || e) + '. Turn on location and allow access.', 6000); }
+}
+
+// ── DBC preview
+function clearDbc(){ V.dbc_preview = ''; const b = $('dbcBox'); if (b) b.value = 'Auto — select District + Block first'; }
+async function generateDbc(){
+  if (!V.district_code || !V.block_circle_code) return toast('Select District and Block first');
+  busy(true, 'Generating DBC…');
+  try { const d = await run('nextDbc', { district: V.district_code, block: V.block_circle_code });
+        V.dbc_preview = d; $('dbcBox').value = d; busy(false); toast('✓ Next DBC ' + d + ' (fixed on submit)'); }
+  catch (e) { busy(false); toast('Cannot generate DBC: ' + e.message, 5000); }
+}
+
+// ── files
+const MAX_MB = () => (BOOT ? BOOT.maxFileMb : 40);
+async function addFiles(field, input){
+  const f = FIELDS[field], list = Array.from(input.files || []); input.value = '';
+  const max = field === 'gps_kml' ? 1 : f.max;
+  for (const file of list){
+    if (file.size > MAX_MB() * 1048576){ toast(file.name + ' is larger than ' + MAX_MB() + ' MB', 4000); continue; }
+    if (!file.size){ toast(file.name + ' is empty (0 bytes) — pick it again', 4000); continue; }
+    if (max === 1) FILES[field] = [];
+    if (FILES[field].length >= max){ toast('Maximum ' + max + ' files here'); break; }
+    const isImg = /^image\//.test(file.type);
+    const blob = isImg ? await shrink(file) : file;
+    const item = { blob, name: file.name || ('file_' + Date.now()), mimeType: blob.type || guessMime(file.name || ''), size: blob.size, url: isImg ? URL.createObjectURL(blob) : '' };
+    if (field === 'gps_kml'){
+      if (!/\.(kml|kmz|geojson|json)$/i.test(item.name)){ toast('Please pick a .kml, .kmz or .geojson file', 5000); continue; }
+      item.poly = await checkPolygon(file);
+    }
+    FILES[field].push(item);
+  }
+  dirty = true; drawFiles(field);
+}
+function drawFiles(field){
+  const box = $('thumbs_' + field); if (!box) return;
+  box.innerHTML = FILES[field].map((p, i) => `<div class="thumb">${p.url ? `<img src="${p.url}" alt="">` : (/pdf$/i.test(p.mimeType) ? '📄 ' : '🗺️ ') + esc(p.name)}
+      <button type="button" data-rm="${field}:${i}">×</button></div>`).join('');
+  box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+    const [fld, i] = b.dataset.rm.split(':'); const it = FILES[fld].splice(+i, 1)[0]; if (it.url) URL.revokeObjectURL(it.url); drawFiles(fld);
+  });
+  const c = $('count_' + field); if (c) c.textContent = FILES[field].length + ' / ' + FIELDS[field].max;
+  if (field === 'gps_kml'){
+    const p = FILES.gps_kml[0], st = $('kmlStatus');
+    st.innerHTML = !p ? '' : p.poly.ok
+      ? `<div class="kml-status ok">✓ Polygon found — ${fmtNum(p.poly.area)} m² (${(p.poly.area / 10000).toFixed(3)} ha, ${(p.poly.area / BOOT.lists.landUnits.bigha_wb.sqm).toFixed(2)} bigha)</div>`
+      : `<div class="kml-status bad">✗ ${esc(p.poly.msg)}</div>`;
+  }
+}
+async function shrink(f){
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 1.5 * 1048576 || !window.createImageBitmap) return f;
+  try {
+    const img = await createImageBitmap(f), s = Math.min(1, 2048 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    return b && b.size < f.size ? b : f;
+  } catch (e) { return f; }
+}
+
+// ── polygon check: reads KML / KMZ / GeoJSON and measures the polygon area on the earth's surface
+async function checkPolygon(file){
+  try {
+    let text;
+    if (/\.kmz$/i.test(file.name)) text = await kmlFromKmz(file);
+    else text = await file.text();
+    const rings = /\.(geojson|json)$/i.test(file.name) ? geojsonRings(JSON.parse(text)) : kmlRings(text);
+    if (!rings.length) return { ok: false, area: 0, msg: 'No polygon found in this file — export the land boundary as a polygon' };
+    const area = rings.reduce((s, r) => s + (r.hole ? -1 : 1) * ringArea(r.pts), 0);
+    if (area < MIN_POLY_SQM) return { ok: false, area, msg: 'Polygon is only ' + fmtNum(area) + ' m² — it must be more than ' + MIN_POLY_SQM + ' m²' };
+    return { ok: true, area };
+  } catch (e) { return { ok: false, area: 0, msg: 'Could not read this file (' + (e.message || e) + ')' }; }
+}
+function kmlRings(xml){
+  const doc = new DOMParser().parseFromString(xml, 'application/xml'), out = [];
+  const byTag = (el, t) => Array.from(el.getElementsByTagNameNS('*', t));
+  byTag(doc, 'Polygon').forEach(pg => {
+    const read = (wrap, hole) => byTag(pg, wrap).forEach(b => byTag(b, 'coordinates').forEach(c => {
+      const pts = c.textContent.trim().split(/\s+/).map(t => t.split(',').map(Number)).filter(p => isFinite(p[0]) && isFinite(p[1]));
+      if (pts.length >= 3) out.push({ pts, hole });
+    }));
+    read('outerBoundaryIs', false); read('innerBoundaryIs', true);
+  });
+  return out;
+}
+function geojsonRings(g){
+  const out = [], poly = c => c.forEach((r, i) => out.push({ pts: r, hole: i > 0 }));
+  const geom = x => { if (!x) return; if (x.type === 'Polygon') poly(x.coordinates); else if (x.type === 'MultiPolygon') x.coordinates.forEach(poly);
+    else if (x.type === 'GeometryCollection') x.geometries.forEach(geom); };
+  if (g.type === 'FeatureCollection') g.features.forEach(f => geom(f.geometry)); else if (g.type === 'Feature') geom(g.geometry); else geom(g);
+  return out;
+}
+function ringArea(pts){                       // spherical excess, metres²
+  const R = 6378137, rad = Math.PI / 180; let s = 0;
+  for (let i = 0; i < pts.length; i++){
+    const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length];
+    s += (x2 - x1) * rad * (2 + Math.sin(y1 * rad) + Math.sin(y2 * rad));
+  }
+  return Math.abs(s * R * R / 2);
+}
+async function kmlFromKmz(file){              // a KMZ is a zip file – find the .kml inside and unpack it
+  const buf = new DataView(await file.arrayBuffer());
+  let eocd = -1; for (let i = buf.byteLength - 22; i >= 0; i--) if (buf.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  if (eocd < 0) throw new Error('not a valid KMZ');
+  let p = buf.getUint32(eocd + 16, true); const n = buf.getUint16(eocd + 10, true);
+  for (let k = 0; k < n; k++){
+    const method = buf.getUint16(p + 10, true), csize = buf.getUint32(p + 20, true);
+    const nlen = buf.getUint16(p + 28, true), xlen = buf.getUint16(p + 30, true), clen = buf.getUint16(p + 32, true), off = buf.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(new Uint8Array(buf.buffer, p + 46, nlen));
+    if (/\.kml$/i.test(name)){
+      const start = off + 30 + buf.getUint16(off + 26, true) + buf.getUint16(off + 28, true);
+      const data = new Uint8Array(buf.buffer, start, csize);
+      if (method === 0) return new TextDecoder().decode(data);
+      if (!window.DecompressionStream) throw new Error('this browser cannot open KMZ — upload the KML instead');
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return await new Response(stream).text();
+    }
+    p += 46 + nlen + xlen + clen;
+  }
+  throw new Error('no .kml inside the KMZ');
+}
+
+// ── drafts (answers only – files must be added again)
+function saveDraft(show){
+  store(DRAFT_KEY, { submissionId, gps, V });
+  if (show) toast('Draft saved on this phone' + (Object.values(FILES).some(a => a.length) ? ' (files must be added again)' : ''));
+}
+function restoreDraft(){
+  const d = load(DRAFT_KEY); if (!d) return;
+  submissionId = d.submissionId || submissionId; $('sid').textContent = submissionId;
+  V = d.V || V; gps = d.gps || null;
+  render(); $('draftBar').style.display = 'none'; toast('Draft restored');
+}
+function discardDraft(){ store(DRAFT_KEY); $('draftBar').style.display = 'none'; }
+
+// ── check before sending
+function validate(){
+  document.querySelectorAll('.fw.bad').forEach(w => w.classList.remove('bad'));
+  document.querySelectorAll('.invalid').forEach(e => e.classList.remove('invalid'));
+  const errs = [], mark = (id, msg) => { errs.push(msg); const w = $('w_' + id); w.classList.add('bad');
+    const inp = w.querySelector('input[data-f],select[data-f],textarea,input[data-area]'); if (inp) inp.classList.add('invalid'); };
+  readSurveyor();
+  Object.values(FIELDS).forEach(f => {
+    if (!shown(f)) return;
+    const lab = labelOf(f), v = V[f.id];
+    if (f.type === 'surveyor'){ if (!surveyor){ errs.push('Surveyor name'); $('surveyorName').classList.add('invalid'); } return; }
+    if (f.type === 'phone' && v && v.replace(/\D/g, '').length !== 10) return mark(f.id, lab + ' — 10 digits');
+    if (f.type === 'aadhaar' && v && (!ST() || isInd()) && v.replace(/\D/g, '').length !== 12) return mark(f.id, lab + ' — 12 digits');
+    if (f.type === 'kml'){
+      const p = FILES.gps_kml[0];
+      if (!p) return mark(f.id, lab + ' (file required)');
+      if (!p.poly.ok) return mark(f.id, lab + ' (polygon > ' + MIN_POLY_SQM + ' m² required)');
+      return;
+    }
+    if (!f.req) return;
+    let ok;
+    if (f.type === 'many') ok = (v || []).length > 0;
+    else if (f.type === 'files') ok = FILES[f.id].length > 0;
+    else if (f.type === 'area') ok = V[f.id + '_raw'] !== undefined && V[f.id + '_raw'] !== '' && Number(V[f.id + '_raw']) > 0;
+    else ok = String(v || '').trim() !== '';
+    if (!ok) mark(f.id, lab + (f.type === 'files' ? ' (file required)' : ''));
+  });
+  const box = $('errors');
+  if (errs.length){
+    box.innerHTML = `<b>Please complete (${errs.length}):</b><ul>` + errs.map(e => '<li>' + esc(e) + '</li>').join('') + '</ul>';
+    box.style.display = 'block'; box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else box.style.display = 'none';
+  return errs.length === 0;
+}
+
+// answers in the exact form the sheet expects (hidden questions are left blank)
+function sheetValues(){
+  const out = {};
+  Object.values(FIELDS).forEach(f => {
+    if (['kml', 'files', 'dbc', 'surveyor', 'state', 'area'].indexOf(f.type) !== -1) return;
+    const v = V[f.id];
+    out[f.id] = !shown(f) || v == null ? '' : Array.isArray(v) ? v.join(',') : String(v).trim();
+  });
+  ['land_total', 'land_plantation'].forEach(k => { out[k + '_raw'] = V[k + '_raw']; out[k + '_unit'] = V[k + '_unit'] || 'bigha_wb'; });
+  return out;
+}
+
+async function submitForm(){
+  if (submitting) return;
+  if (!validate()) return;
+  if (!navigator.onLine){ saveDraft(false); return toast('No internet. Draft saved — submit when online.', 5000); }
+  submitting = true; $('submitBtn').disabled = true; saveDraft(false);
+  try {
+    const queue = [];
+    Object.keys(FILES).forEach(fld => FILES[fld].forEach(it => queue.push([fld, it])));
+    for (let i = 0; i < queue.length; i++){
+      const [fld, it] = queue[i];
+      if (it.uploaded) continue;                                   // already sent on an earlier try
+      busy(true, `Uploading file ${i + 1} of ${queue.length}…`);
+      it.uploaded = await run('uploadFile', {
+        formKey: FORM_KEY, surveyor: surveyor.name, work: UPLOAD_WORK[fld], lpc: '', label: V.entity_name || '', submissionId,
+        fileName: it.name, mimeType: it.mimeType, data: await toBase64(it.blob)
+      });
+    }
+    busy(true, 'Saving survey and giving out the DBC…');
+    const up = fld => FILES[fld].map(it => it.uploaded);
+    const res = await run('submitBaseline', {
+      submission_id: submissionId,
+      timestamp_local: new Date().toISOString(),
+      device_info: navigator.userAgent,
+      surveyor_name: surveyor.name,
+      surveyor_email: surveyor.email,
+      gps,
+      values: sheetValues(),
+      gps_kml_files: up('gps_kml'), paper_map_files: up('paper_map'),
+      gps_photo_files: up('gps_photo'), land_document_files: up('land_document')
+    });
+    store(DRAFT_KEY); busy(false);
+    $('doneDbc').textContent = res.dbc ? 'DBC ' + res.dbc : '';
+    $('doneId').textContent = 'Submission ID: ' + res.id;
+    $('done').classList.add('show');
+  } catch (err) {
+    busy(false);
+    toast('Not saved: ' + (err && err.message ? err.message : err) + ' — your entry is kept, try again.', 6000);
+  } finally { submitting = false; $('submitBtn').disabled = false; }
+}
+
+// ── start
+$('sid').textContent = submissionId;
+busy(true, 'Loading…');
+run('getBootData', FORM_KEY).then(b => {
+  BOOT = b;
+  render();
+  $('surveyorName').addEventListener('input', e => e.target.classList.remove('invalid'));
+  if (load(DRAFT_KEY)) $('draftBar').style.display = 'block';
+  busy(false);
+}).catch(err => { busy(false); toast('Could not load: ' + err.message, 6000); });
+
+setInterval(() => {
+  if (dirty && BOOT && !submitting && $('draftBar').style.display === 'none' && !$('done').classList.contains('show')) saveDraft(false);
+}, 30000);
+</script>
+</body>
+</html>

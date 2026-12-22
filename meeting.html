@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Meeting Record (LSC etc.) · Survey Manager</title>
+  <meta name="theme-color" content="#1b5e3a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script src="config.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <style>
+  :root{
+    --green:#1b5e3a; --green-2:#2e8b57; --green-soft:#e6f1ea; --field:#f3f8f4;
+    --line:#cfe1d5; --ink:#1d2b22; --muted:#5d6f63; --orange:#c96a12; --red:#c0392b;
+    --bg:#f2f3f0; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans","Segoe UI",Roboto,Arial,sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:900px;margin:0 auto;padding:14px 14px 110px}
+  .topbar{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+  .topbar h1{font-size:1.2rem;margin:0;font-weight:700}
+  .btn-back{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;color:var(--ink);text-decoration:none;font-size:.95rem}
+  .label{display:block;font-weight:600;font-size:.92rem;color:#2c4234;margin:16px 0 6px}
+  .req{color:var(--red);margin-left:3px}
+  .hint{font-style:italic;font-size:.8rem;color:var(--muted);margin:-2px 0 6px}
+  .sid{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:#f6faf7;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;word-break:break-all}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin:16px 0;overflow:hidden}
+  .card-h{background:var(--green-soft);padding:12px 16px;font-weight:700;font-size:.85rem;letter-spacing:.06em;color:#2c4234;border-bottom:1px solid var(--line)}
+  .card-b{padding:2px 16px 18px}
+  input[type=text],input[type=number],input[type=email],input[type=tel],select,textarea{
+    width:100%;font:inherit;padding:13px 14px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+  textarea{min-height:90px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green-2);outline-offset:0;background:#fff}
+  .invalid{border-color:var(--red)!important;background:#fff5f4!important}
+  .pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#f6faf7;border-radius:999px;padding:9px 16px;color:var(--green-2)}
+  .pill a{margin-left:auto;font-size:.85rem;color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;border-radius:9px;padding:12px 18px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .btn-primary{background:var(--green);color:#fff;border-color:var(--green);font-weight:600}
+  .btn-orange{border-color:var(--orange);color:var(--orange)}
+  .btn-dashed{width:100%;border:1.5px dashed var(--green-2);color:var(--green-2);font-weight:600;background:#fff}
+  .btn:disabled{opacity:.55}
+  .gps-box{margin-top:10px;font-size:.88rem;background:#f6faf7;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .gps-box.warn{border-color:var(--orange);background:#fff8ef}
+  .upload{display:block;border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;cursor:pointer;background:#fbfdfb;color:var(--green-2);font-weight:600}
+  .upload small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
+  .upload input{display:none}
+  .files{list-style:none;padding:0;margin:8px 0 0}
+  .files li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:.88rem;background:#fff}
+  .files li span{flex:1;word-break:break-all}
+  .x{border:0;background:none;color:var(--red);font-size:1.3rem;line-height:1;cursor:pointer;padding:0 4px}
+  .block{border:1px solid var(--line);border-radius:10px;background:#f8fbf9;padding:4px 14px 14px;margin:12px 0}
+  .block-h{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .block-h b{font-family:ui-monospace,Consolas,monospace;color:var(--green-2);font-size:.9rem}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:flex;gap:8px}
+  .seg label{flex:1;text-align:center;border:1px solid var(--line);border-radius:8px;padding:11px;cursor:pointer;background:var(--field)}
+  .seg input{display:none}
+  .seg input:checked+span{font-weight:700;color:var(--green)}
+  .seg label:has(input:checked){border-color:var(--green-2);background:#e9f5ee}
+  .bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;z-index:5}
+  .bottom .btn-primary{flex:1;font-size:1.05rem}
+  .overlay{position:fixed;inset:0;background:rgba(20,40,28,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:14px;padding:22px;max-width:420px;width:100%;text-align:center}
+  .spinner{width:38px;height:38px;border:4px solid var(--green-soft);border-top-color:var(--green);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#263a2e;color:#fff;padding:10px 16px;border-radius:8px;font-size:.9rem;display:none;z-index:30;max-width:90%}
+  .errors{background:#fff5f4;border:1px solid #f0c4bf;color:#8e2a1f;border-radius:10px;padding:10px 14px;font-size:.9rem;display:none}
+  .errors ul{margin:6px 0 0 18px;padding:0}
+  @media (max-width:520px){ .row2{grid-template-columns:1fr} }
+</style>
+
+  <style>
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{border:1px solid var(--line);background:var(--field);border-radius:999px;padding:8px 16px;font:inherit;font-size:.95rem;cursor:pointer;color:var(--ink)}
+    .chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+    .fw.bad > .label{color:var(--red)}
+    .gps-chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:1px solid var(--green);color:var(--green);background:#fff;border-radius:999px;padding:5px 12px;font-size:.85rem;cursor:pointer}
+    .ph-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .ph-btns label{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;padding:13px;cursor:pointer;font-weight:600}
+    .ph-btns input{display:none}
+    .ph-cam{background:var(--green);color:#fff;border:1px solid var(--green)}
+    .ph-gal{border:1px solid var(--line);background:#fff;color:var(--ink)}
+    .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .thumb{position:relative;width:78px;height:78px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;text-align:center;padding:4px;word-break:break-all}
+    .thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+    .thumb button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:1;z-index:2}
+    .ph-count{text-align:right;font-size:.8rem;color:var(--muted);margin-top:6px}
+    .audio-item{margin-top:10px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}
+    .audio-item audio{flex:1;min-width:0}
+    .sum-note{font-size:.8rem;color:var(--muted);margin-top:4px}
+  </style>
+</head>
+<body data-url="index.html" data-form="meeting">
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="btn-back" href="index.html">← Back</a>
+    <h1>Meeting Record (LSC etc.)</h1>
+  </div>
+
+  <div id="draftBar" class="gps-box warn" style="display:none;margin-bottom:10px">
+    A saved draft was found on this phone (files must be added again).
+    <button class="btn" type="button" onclick="restoreDraft()">Restore</button>
+    <button class="btn" type="button" onclick="discardDraft()">Discard</button>
+  </div>
+
+  <span class="label" style="margin-top:0">Submission ID</span>
+  <div class="sid" id="sid"></div>
+
+  <div class="errors" id="errors"></div>
+
+  <div id="form"></div>
+</div>
+
+<div class="bottom">
+  <button class="btn" type="button" onclick="saveDraft(true)">Save Draft</button>
+  <button class="btn btn-primary" type="button" id="submitBtn" onclick="submitForm()">Submit Survey</button>
+</div>
+
+<div class="overlay" id="done"><div class="modal">
+  <div style="font-size:2.4rem">✅</div>
+  <h3 style="margin:6px 0">Meeting record submitted</h3>
+  <p class="sid" id="doneId" style="text-align:left"></p>
+  <div style="display:flex;gap:10px;margin-top:14px">
+    <a class="btn" style="flex:1;text-decoration:none" href="index.html">Home</a>
+    <a class="btn btn-primary" style="flex:1;text-decoration:none" href="meeting.html">New entry</a>
+  </div>
+</div></div>
+
+<!-- Shared pieces for every form page: overlays + helper functions + surveyor picker -->
+<div class="overlay" id="busy"><div class="modal"><div class="spinner"></div><div id="busyText">Saving…</div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let BOOT = null, surveyor = null;
+
+function newId(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random()*16|0; return (c==='x'?r:(r&0x3|0x8)).toString(16); });
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg, ms){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms||2500); }
+function busy(on, text){ $('busy').classList.toggle('show', on); if (text) $('busyText').textContent = text; }
+// talks to the Apps Script in the background (no Google login needed)
+async function run(fn, arg){
+  let r;
+  try {
+    r = await fetch(window.SM_API_URL, {
+      method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, arg: arg })
+    });
+  } catch (e) { throw new Error('No connection to the server — check the internet'); }
+  const text = await r.text();
+  let j;
+  try { j = JSON.parse(text); }
+  catch (e) { throw new Error('The server did not answer correctly — check SM_API_URL in config.js and deploy the script as a New version'); }
+  if (!j.ok) throw new Error(j.error || 'Server error');
+  return j.result;
+}
+function store(k, v){ try { v===undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function load(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+function fillSelect(sel, items, placeholder){
+  sel.innerHTML = '<option value="">— ' + placeholder + ' —</option>' +
+    items.map(i => typeof i === 'string' ? `<option>${esc(i)}</option>` : `<option value="${esc(i.value)}">${esc(i.label)}</option>`).join('');
+}
+function toBase64(blob){
+  return new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = fail; r.readAsDataURL(blob); });
+}
+function guessMime(n){
+  const e = (n.split('.').pop() || '').toLowerCase();
+  return ({kml:'application/vnd.google-earth.kml+xml',kmz:'application/vnd.google-earth.kmz',geojson:'application/geo+json',
+           json:'application/json',gpx:'application/gpx+xml',zip:'application/zip',pdf:'application/pdf',
+           jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',heic:'image/heic'})[e] || 'application/octet-stream';
+}
+function todayLocal(){ const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+
+// ── surveyor (typed by hand; names from the Surveyors tab are only suggestions)
+//    needs #surveyorName, #surveyorList (datalist) and #surveyorEmail on the page.
+//    The email is CHOSEN from a list (signed-in account, Surveyors tab emails, or
+//    "Other" to type one) – nothing is filled in from the Google login by itself.
+const OTHER_EMAIL = '__other__';
+function tidyName(v){
+  return String(v || '').replace(/\s+/g, ' ').trim()
+    .split(' ').map(w => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
+}
+function knownByName(n){
+  n = tidyName(n).toLowerCase();
+  return (BOOT && BOOT.surveyors || []).find(s => s.name.toLowerCase() === n) || null;
+}
+function chosenEmail(){
+  const sel = $('surveyorEmailSel');
+  if (!sel) return $('surveyorEmail').value.trim();
+  return sel.value === OTHER_EMAIL ? $('surveyorEmail').value.trim() : sel.value;
+}
+function setEmail(v){                        // select it in the list, or put it under "Other"
+  const sel = $('surveyorEmailSel'), inp = $('surveyorEmail');
+  v = String(v || '').trim();
+  if (!v){ sel.value = ''; inp.value = ''; }
+  else if (Array.from(sel.options).some(o => o.value.toLowerCase() === v.toLowerCase())){
+    sel.value = Array.from(sel.options).find(o => o.value.toLowerCase() === v.toLowerCase()).value; inp.value = '';
+  } else { sel.value = OTHER_EMAIL; inp.value = v; }
+  inp.style.display = sel.value === OTHER_EMAIL ? 'block' : 'none';
+}
+function readSurveyor(){
+  const name = tidyName($('surveyorName').value);
+  const email = chosenEmail();
+  store('sm_surveyor', { name: name, email: email });
+  if (!name){ surveyor = null; return null; }
+  const known = knownByName(name);
+  surveyor = { name: known ? known.name : name, email: email, role: known ? known.role : '' };
+  return surveyor;
+}
+function setupSurveyor(){
+  $('surveyorList').innerHTML = (BOOT.surveyors || []).map(s => `<option value="${esc(s.name)}">`).join('');
+
+  // build the email chooser just above the existing email box
+  const inp = $('surveyorEmail');
+  const sel = document.createElement('select');
+  sel.id = 'surveyorEmailSel';
+  const seen = {}, opts = [];
+  const add = (v, label) => { const k = v.toLowerCase(); if (v && !seen[k]){ seen[k] = 1; opts.push({ value: v, label }); } };
+  if (BOOT.email) add(BOOT.email, BOOT.email + '  (signed in on this phone)');
+  (BOOT.surveyors || []).forEach(s => add(s.email, s.email + '  — ' + s.name));
+  fillSelect(sel, opts, 'Select email');
+  sel.insertAdjacentHTML('beforeend', `<option value="${OTHER_EMAIL}">Other email (type it)…</option>`);
+  inp.parentNode.insertBefore(sel, inp);
+  inp.placeholder = 'Type the email address';
+  inp.style.marginTop = '8px';
+  inp.style.display = 'none';
+
+  // only what this phone used last time is filled in – never the Google login
+  const saved = load('sm_surveyor') || {};
+  $('surveyorName').value = saved.name || '';
+  setEmail(saved.email || '');
+
+  sel.addEventListener('change', () => {
+    delete sel.dataset.auto;
+    inp.style.display = sel.value === OTHER_EMAIL ? 'block' : 'none';
+    if (sel.value === OTHER_EMAIL) inp.focus();
+    readSurveyor();
+  });
+  inp.addEventListener('input', readSurveyor);
+  ['input', 'change'].forEach(ev => $('surveyorName').addEventListener(ev, readSurveyor));
+
+  // after typing a name: tidy it, and suggest that person's email if none is chosen yet
+  $('surveyorName').addEventListener('blur', () => {
+    const known = knownByName($('surveyorName').value);
+    if (sel.dataset.auto && (!known || known.email.toLowerCase() !== chosenEmail().toLowerCase())){ setEmail(''); delete sel.dataset.auto; }
+    if (known && known.email && !chosenEmail()){ setEmail(known.email); sel.dataset.auto = '1'; }
+    $('surveyorName').value = known ? known.name : tidyName($('surveyorName').value);
+    readSurveyor();
+  });
+  readSurveyor();
+}
+</script>
+
+
+<script>
+const FORM_KEY = document.body.dataset.form;
+const DRAFT_KEY = 'sm_draft_' + FORM_KEY;
+
+let submissionId = newId(), submitting = false, dirty = false, totalTyped = false;
+let V = { state_name: 'WB' };                       // ASHA1 is in West Bengal – pre-selected, can be changed
+const FILES = { topics_upload: [], feedback_upload: [], attendance_upload: [], location_photos: [], audio_recording: [] };
+const UPLOAD_WORK = { topics_upload: 'Topics of Discussion', feedback_upload: 'Stakeholder Feedback', attendance_upload: 'Attendance List',
+                      location_photos: 'Location Photos', audio_recording: 'Audio Recordings' };
+
+// ── the form (same fields, options and stored values as the old app)
+const SPEC = [
+  { title: 'EVENT DETAILS', fields: [
+    { id: 'event_type', label: 'Event Type', type: 'select', req: true, opts: () => BOOT.lists.eventTypes },
+    { id: 'state_name', label: 'State (auto-filled)', type: 'select', req: true, opts: () => BOOT.lists.states },
+    { id: 'place', label: 'Place (Village, Gram Panchayat)', type: 'text', req: true, gpsFill: true },
+    { id: 'participants_total', label: 'Total Participants', type: 'number' },
+    { id: 'participants_male', label: 'Male', type: 'number' },
+    { id: 'participants_female', label: 'Female', type: 'number' },
+    { id: 'participants_other', label: 'Other / Institution', type: 'number' },
+    { id: 'key_issues', label: 'Key Issues Raised (select all)', type: 'many', opts: () => BOOT.lists.keyIssues }
+  ]},
+  { title: 'UPLOADS', fields: [
+    { id: 'topics_upload', label: 'Topics of Discussion (notebook photo)', type: 'files', max: 1, accept: 'image/*,application/pdf' },
+    { id: 'feedback_upload', label: 'Stakeholder Feedback (notebook photo)', type: 'files', max: 1, accept: 'image/*,application/pdf' },
+    { id: 'attendance_upload', label: 'Participant Attendance List', type: 'files', max: 1, accept: 'image/*,application/pdf' },
+    { id: 'location_photos', label: 'Time & Location Stamp Photos (max 5)', type: 'files', max: 5, accept: 'image/*' },
+    { id: 'audio_recording', label: 'Audio Recording (if available)', type: 'audio', max: 1 }
+  ]},
+  { title: 'SURVEY META', fields: [
+    { id: 'remarks', label: 'Remarks', type: 'textarea' },
+    { id: 'surveyor', label: 'Surveyor', type: 'surveyor', req: true }
+  ]}
+];
+const FIELDS = {};
+SPEC.forEach(s => s.fields.forEach(f => { FIELDS[f.id] = f; }));
+
+// ── draw
+function render(){
+  $('form').innerHTML = SPEC.map(s => `<div class="card"><div class="card-h">${esc(s.title)}</div><div class="card-b">${s.fields.map(fieldHtml).join('')}</div></div>`).join('');
+  Object.keys(FILES).forEach(drawFiles);
+  setupSurveyor();
+  $('surveyorName').addEventListener('input', e => e.target.classList.remove('invalid'));
+  sumNote();
+}
+function fieldHtml(f){
+  const lab = `<span class="label">${esc(f.label)}${f.req ? '<span class="req">*</span>' : ''}</span>` + (f.hint ? `<div class="hint">${esc(f.hint)}</div>` : '');
+  const val = V[f.id] == null ? '' : V[f.id];
+  const gpsChip = f.gpsFill ? `<div><span class="gps-chip" onclick="gpsAutofill('${f.id}')">📍 Auto-fill from GPS</span></div>` : '';
+  let body = '';
+  switch (f.type){
+    case 'select': body = `<select data-f="${f.id}"><option value="">— Select —</option>` +
+      f.opts().map(o => `<option value="${o[0]}" ${val === o[0] ? 'selected' : ''}>${esc(o[1])}</option>`).join('') + `</select>`; break;
+    case 'text': body = `<input type="text" data-f="${f.id}" value="${esc(val)}">`; break;
+    case 'number': body = `<input type="number" data-f="${f.id}" min="0" step="1" inputmode="numeric" value="${esc(val)}">` +
+      (f.id === 'participants_total' ? '<div class="sum-note" id="sumNote"></div>' : ''); break;
+    case 'textarea': body = `<textarea data-f="${f.id}">${esc(val)}</textarea>`; break;
+    case 'many': { const cur = V[f.id] || [];
+      body = `<div class="chips" data-chips="${f.id}">` + f.opts().map(o =>
+        `<button type="button" class="chip ${cur.indexOf(o[0]) !== -1 ? 'on' : ''}" data-v="${o[0]}">${esc(o[1])}</button>`).join('') + `</div>`; break; }
+    case 'files': body = `<div class="ph-btns">
+        <label class="ph-cam">📷 Take Photo<input type="file" accept="image/*" capture="environment" data-up="${f.id}"></label>
+        <label class="ph-gal">🖼 Gallery / File<input type="file" accept="${f.accept}" ${f.max > 1 ? 'multiple' : ''} data-up="${f.id}"></label></div>
+        <div class="thumbs" id="thumbs_${f.id}"></div><div class="ph-count" id="count_${f.id}"></div>`; break;
+    case 'audio': body = `<div class="ph-btns">
+        <label class="ph-cam">🎙️ Record Audio<input type="file" accept="audio/*" capture data-up="${f.id}"></label>
+        <label class="ph-gal">📁 Choose Audio File<input type="file" accept="audio/*" data-up="${f.id}"></label></div>
+        <div id="thumbs_${f.id}"></div>`; break;
+    case 'surveyor': body = `<input type="text" id="surveyorName" list="surveyorList" placeholder="Type your full name" autocomplete="name" autocapitalize="words">
+        <datalist id="surveyorList"></datalist>
+        <label class="label" for="surveyorEmail">Surveyor Email</label>
+        <input type="email" id="surveyorEmail" placeholder="name@example.com (optional)" autocomplete="email" inputmode="email">`; break;
+  }
+  return `<div class="fw" id="w_${f.id}">${lab}${body}${gpsChip}</div>`;
+}
+// Total = Male + Female + Other, until someone types a total of their own
+function sumNote(){
+  const n = k => parseInt(V[k], 10) || 0, parts = ['participants_male', 'participants_female', 'participants_other'];
+  const any = parts.some(k => String(V[k] || '') !== ''), sum = parts.reduce((s, k) => s + n(k), 0);
+  if (!totalTyped && any){ V.participants_total = String(sum); const t = document.querySelector('[data-f="participants_total"]'); if (t) t.value = sum; }
+  const note = $('sumNote'); if (!note) return;
+  note.textContent = any ? (Number(V.participants_total) === sum ? '= Male + Female + Other' : '⚠ Male + Female + Other = ' + sum) : '';
+}
+
+// ── clicks / typing
+$('form').addEventListener('click', e => {
+  const chip = e.target.closest('.chip'); if (!chip) return;
+  const id = chip.parentNode.dataset.chips, v = chip.dataset.v, a = V[id] = V[id] || [];
+  const i = a.indexOf(v); i === -1 ? a.push(v) : a.splice(i, 1);
+  chip.classList.toggle('on', i === -1); dirty = true;
+});
+$('form').addEventListener('input', onInput);
+$('form').addEventListener('change', onInput);
+function onInput(e){
+  const t = e.target; dirty = true; t.classList.remove('invalid');
+  const w = t.closest('.fw'); if (w) w.classList.remove('bad');
+  if (t.dataset.up){ if (e.type === 'change') addFiles(t.dataset.up, t); return; }
+  if (!t.dataset.f) return;
+  V[t.dataset.f] = t.value;
+  if (t.dataset.f === 'participants_total' && e.type === 'input') totalTyped = t.value !== '';
+  if (/^participants_/.test(t.dataset.f)) sumNote();
+}
+
+// ── GPS → place name (OpenStreetMap)
+async function gpsAutofill(fieldId){
+  if (!navigator.geolocation) return toast('GPS not available on this device');
+  toast('Getting location…', 8000);
+  try {
+    const pos = await new Promise((ok, fail) => navigator.geolocation.getCurrentPosition(ok, fail, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }));
+    const lat = pos.coords.latitude, lng = pos.coords.longitude;
+    let a = {};
+    try { const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&zoom=14&addressdetails=1`, { headers: { 'Accept-Language': 'en' } });
+          a = (await r.json()).address || {}; } catch (e) {}
+    const village = a.village || a.hamlet || a.town || a.suburb || '', gp = a.county || a.municipality || '';
+    const guess = [village, gp].filter((x, i, arr) => x && arr.indexOf(x) === i).join(', ');
+    if (guess && !V[fieldId]){ const inp = document.querySelector(`[data-f="${fieldId}"]`); V[fieldId] = guess; inp.value = guess; inp.classList.remove('invalid'); $('w_' + fieldId).classList.remove('bad'); }
+    dirty = true;
+    toast('📍 ' + lat.toFixed(5) + ', ' + lng.toFixed(5) + (guess ? ' — ' + guess : ' — type the place') + '. Please check.', 6000);
+  } catch (e) { toast('GPS failed: ' + (e.message || e) + '. Turn on location and allow access.', 6000); }
+}
+
+// ── files
+async function addFiles(field, input){
+  const f = FIELDS[field], list = Array.from(input.files || []); input.value = '';
+  const maxMb = BOOT ? BOOT.maxFileMb : 40;
+  for (const file of list){
+    if (file.size > maxMb * 1048576){ toast(file.name + ' is larger than ' + maxMb + ' MB', 4000); continue; }
+    if (!file.size){ toast(file.name + ' is empty (0 bytes) — pick it again', 4000); continue; }
+    if (f.max === 1) FILES[field] = [];
+    if (FILES[field].length >= f.max){ toast('Maximum ' + f.max + ' files here'); break; }
+    const isImg = /^image\//.test(file.type);
+    const blob = isImg ? await shrink(file) : file;
+    FILES[field].push({ blob, name: file.name || ('file_' + Date.now()), mimeType: blob.type || guessMime(file.name || ''), url: (isImg || field === 'audio_recording') ? URL.createObjectURL(blob) : '' });
+  }
+  $('w_' + field).classList.remove('bad'); dirty = true; drawFiles(field);
+}
+function drawFiles(field){
+  const box = $('thumbs_' + field); if (!box) return;
+  if (field === 'audio_recording'){
+    box.innerHTML = FILES[field].map((p, i) => `<div class="audio-item">🎙️ <audio controls src="${p.url}"></audio><button class="x" type="button" data-rm="${field}:${i}">×</button></div>`).join('');
+  } else {
+    box.innerHTML = FILES[field].map((p, i) => `<div class="thumb">${p.url ? `<img src="${p.url}" alt="">` : '📄 ' + esc(p.name)}<button type="button" data-rm="${field}:${i}">×</button></div>`).join('');
+  }
+  box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+    const [fld, i] = b.dataset.rm.split(':'); const it = FILES[fld].splice(+i, 1)[0]; if (it.url) URL.revokeObjectURL(it.url); drawFiles(fld);
+  });
+  const c = $('count_' + field); if (c && FIELDS[field].max > 1) c.textContent = FILES[field].length + ' / ' + FIELDS[field].max;
+}
+async function shrink(f){
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 1.5 * 1048576 || !window.createImageBitmap) return f;
+  try {
+    const img = await createImageBitmap(f), s = Math.min(1, 2048 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    return b && b.size < f.size ? b : f;
+  } catch (e) { return f; }
+}
+
+// ── drafts (answers only – files must be added again)
+function saveDraft(show){
+  store(DRAFT_KEY, { submissionId, V, totalTyped });
+  if (show) toast('Draft saved on this phone' + (Object.values(FILES).some(a => a.length) ? ' (files must be added again)' : ''));
+}
+function restoreDraft(){
+  const d = load(DRAFT_KEY); if (!d) return;
+  submissionId = d.submissionId || submissionId; $('sid').textContent = submissionId;
+  V = d.V || V; totalTyped = !!d.totalTyped;
+  render(); $('draftBar').style.display = 'none'; toast('Draft restored');
+}
+function discardDraft(){ store(DRAFT_KEY); $('draftBar').style.display = 'none'; }
+
+// ── check + send
+function validate(){
+  document.querySelectorAll('.fw.bad').forEach(w => w.classList.remove('bad'));
+  document.querySelectorAll('.invalid').forEach(e => e.classList.remove('invalid'));
+  const errs = [];
+  readSurveyor();
+  Object.values(FIELDS).forEach(f => {
+    if (f.type === 'surveyor'){ if (!surveyor){ errs.push('Surveyor name'); $('surveyorName').classList.add('invalid'); } return; }
+    if (f.type === 'number' && V[f.id] !== undefined && V[f.id] !== '' && !(Number(V[f.id]) >= 0 && Number.isInteger(Number(V[f.id])))){
+      errs.push(f.label + ' — whole number'); $('w_' + f.id).classList.add('bad'); return;
+    }
+    if (f.req && !String(V[f.id] || '').trim()){
+      errs.push(f.label); const w = $('w_' + f.id); w.classList.add('bad');
+      const inp = w.querySelector('[data-f]'); if (inp) inp.classList.add('invalid');
+    }
+  });
+  const box = $('errors');
+  if (errs.length){
+    box.innerHTML = `<b>Please complete (${errs.length}):</b><ul>` + errs.map(e => '<li>' + esc(e) + '</li>').join('') + '</ul>';
+    box.style.display = 'block'; box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else box.style.display = 'none';
+  return errs.length === 0;
+}
+function sheetValues(){
+  const out = {};
+  ['event_type', 'state_name', 'place', 'participants_total', 'participants_male', 'participants_female', 'participants_other', 'remarks']
+    .forEach(k => out[k] = String(V[k] == null ? '' : V[k]).trim());
+  out.key_issues = (V.key_issues || []).join(',');
+  return out;
+}
+async function submitForm(){
+  if (submitting) return;
+  if (!validate()) return;
+  if (!navigator.onLine){ saveDraft(false); return toast('No internet. Draft saved — submit when online.', 5000); }
+  submitting = true; $('submitBtn').disabled = true; saveDraft(false);
+  try {
+    const queue = [];
+    Object.keys(FILES).forEach(fld => FILES[fld].forEach(it => queue.push([fld, it])));
+    const label = [V.event_type, V.place].filter(Boolean).join(' ');
+    for (let i = 0; i < queue.length; i++){
+      const [fld, it] = queue[i];
+      if (it.uploaded) continue;                                   // already sent on an earlier try
+      busy(true, `Uploading file ${i + 1} of ${queue.length}…`);
+      it.uploaded = await run('uploadFile', {
+        formKey: FORM_KEY, surveyor: surveyor.name, work: UPLOAD_WORK[fld], lpc: '', label, submissionId,
+        fileName: it.name, mimeType: it.mimeType, data: await toBase64(it.blob)
+      });
+    }
+    busy(true, 'Saving meeting record…');
+    const payload = {
+      submission_id: submissionId, timestamp_local: new Date().toISOString(), device_info: navigator.userAgent,
+      surveyor_name: surveyor.name, surveyor_email: surveyor.email, values: sheetValues()
+    };
+    Object.keys(FILES).forEach(fld => payload[fld + '_files'] = FILES[fld].map(it => it.uploaded));
+    const res = await run('submitMeeting', payload);
+    store(DRAFT_KEY); busy(false);
+    $('doneId').textContent = 'Submission ID: ' + res.id;
+    $('done').classList.add('show');
+  } catch (err) {
+    busy(false);
+    toast('Not saved: ' + (err && err.message ? err.message : err) + ' — your entry is kept, try again.', 6000);
+  } finally { submitting = false; $('submitBtn').disabled = false; }
+}
+
+// ── start
+$('sid').textContent = submissionId;
+busy(true, 'Loading…');
+run('getBootData', FORM_KEY).then(b => {
+  BOOT = b; render();
+  if (load(DRAFT_KEY)) $('draftBar').style.display = 'block';
+  busy(false);
+}).catch(err => { busy(false); toast('Could not load: ' + err.message, 6000); });
+
+setInterval(() => {
+  if (dirty && BOOT && !submitting && $('draftBar').style.display === 'none' && !$('done').classList.contains('show')) saveDraft(false);
+}, 30000);
+</script>
+</body>
+</html>

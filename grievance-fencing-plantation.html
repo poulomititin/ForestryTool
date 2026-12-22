@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Grievance, Fencing & Plantation · Survey Manager</title>
+  <meta name="theme-color" content="#1b5e3a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script src="config.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <style>
+  :root{
+    --green:#1b5e3a; --green-2:#2e8b57; --green-soft:#e6f1ea; --field:#f3f8f4;
+    --line:#cfe1d5; --ink:#1d2b22; --muted:#5d6f63; --orange:#c96a12; --red:#c0392b;
+    --bg:#f2f3f0; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans","Segoe UI",Roboto,Arial,sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:900px;margin:0 auto;padding:14px 14px 110px}
+  .topbar{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+  .topbar h1{font-size:1.2rem;margin:0;font-weight:700}
+  .btn-back{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;color:var(--ink);text-decoration:none;font-size:.95rem}
+  .label{display:block;font-weight:600;font-size:.92rem;color:#2c4234;margin:16px 0 6px}
+  .req{color:var(--red);margin-left:3px}
+  .hint{font-style:italic;font-size:.8rem;color:var(--muted);margin:-2px 0 6px}
+  .sid{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:#f6faf7;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;word-break:break-all}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin:16px 0;overflow:hidden}
+  .card-h{background:var(--green-soft);padding:12px 16px;font-weight:700;font-size:.85rem;letter-spacing:.06em;color:#2c4234;border-bottom:1px solid var(--line)}
+  .card-b{padding:2px 16px 18px}
+  input[type=text],input[type=number],input[type=email],input[type=tel],select,textarea{
+    width:100%;font:inherit;padding:13px 14px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+  textarea{min-height:90px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green-2);outline-offset:0;background:#fff}
+  .invalid{border-color:var(--red)!important;background:#fff5f4!important}
+  .pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#f6faf7;border-radius:999px;padding:9px 16px;color:var(--green-2)}
+  .pill a{margin-left:auto;font-size:.85rem;color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;border-radius:9px;padding:12px 18px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .btn-primary{background:var(--green);color:#fff;border-color:var(--green);font-weight:600}
+  .btn-orange{border-color:var(--orange);color:var(--orange)}
+  .btn-dashed{width:100%;border:1.5px dashed var(--green-2);color:var(--green-2);font-weight:600;background:#fff}
+  .btn:disabled{opacity:.55}
+  .gps-box{margin-top:10px;font-size:.88rem;background:#f6faf7;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .gps-box.warn{border-color:var(--orange);background:#fff8ef}
+  .upload{display:block;border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;cursor:pointer;background:#fbfdfb;color:var(--green-2);font-weight:600}
+  .upload small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
+  .upload input{display:none}
+  .files{list-style:none;padding:0;margin:8px 0 0}
+  .files li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:.88rem;background:#fff}
+  .files li span{flex:1;word-break:break-all}
+  .x{border:0;background:none;color:var(--red);font-size:1.3rem;line-height:1;cursor:pointer;padding:0 4px}
+  .block{border:1px solid var(--line);border-radius:10px;background:#f8fbf9;padding:4px 14px 14px;margin:12px 0}
+  .block-h{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .block-h b{font-family:ui-monospace,Consolas,monospace;color:var(--green-2);font-size:.9rem}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:flex;gap:8px}
+  .seg label{flex:1;text-align:center;border:1px solid var(--line);border-radius:8px;padding:11px;cursor:pointer;background:var(--field)}
+  .seg input{display:none}
+  .seg input:checked+span{font-weight:700;color:var(--green)}
+  .seg label:has(input:checked){border-color:var(--green-2);background:#e9f5ee}
+  .bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;z-index:5}
+  .bottom .btn-primary{flex:1;font-size:1.05rem}
+  .overlay{position:fixed;inset:0;background:rgba(20,40,28,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:14px;padding:22px;max-width:420px;width:100%;text-align:center}
+  .spinner{width:38px;height:38px;border:4px solid var(--green-soft);border-top-color:var(--green);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#263a2e;color:#fff;padding:10px 16px;border-radius:8px;font-size:.9rem;display:none;z-index:30;max-width:90%}
+  .errors{background:#fff5f4;border:1px solid #f0c4bf;color:#8e2a1f;border-radius:10px;padding:10px 14px;font-size:.9rem;display:none}
+  .errors ul{margin:6px 0 0 18px;padding:0}
+  @media (max-width:520px){ .row2{grid-template-columns:1fr} }
+</style>
+
+  <style>
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 14px}
+    .step{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;text-align:center;font-size:.82rem;color:var(--muted);cursor:pointer;line-height:1.25}
+    .step b{display:block;font-size:1.05rem;color:inherit}
+    .step.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+    .step.done{border-color:var(--green-2);color:var(--green-2)}
+    .step.skip{opacity:.6;text-decoration:line-through}
+    .step-title{font-size:1.15rem;font-weight:700;margin:2px 0 8px;display:flex;align-items:center;gap:8px}
+    .skipbox{display:flex;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:10px;padding:10px 14px;background:#fbfdfb;font-size:.9rem;color:var(--muted);cursor:pointer}
+    .skipbox input{width:20px;height:20px;accent-color:var(--green)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{border:1px solid var(--line);background:var(--field);border-radius:999px;padding:8px 16px;font:inherit;font-size:.95rem;cursor:pointer;color:var(--ink)}
+    .chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+    .fw.bad > .label{color:var(--red)}
+    .fw.bad .chips .chip{border-color:var(--red)}
+    .gps-chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:1px solid var(--green);color:var(--green);background:#fff;border-radius:999px;padding:5px 12px;font-size:.85rem;cursor:pointer}
+    .ph-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .ph-btns label{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;padding:13px;cursor:pointer;font-weight:600}
+    .ph-btns input{display:none}
+    .ph-cam{background:var(--green);color:#fff;border:1px solid var(--green)}
+    .ph-gal{border:1px solid var(--line);background:#fff;color:var(--ink)}
+    .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .thumb{position:relative;width:78px;height:78px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;text-align:center;padding:4px;word-break:break-all}
+    .thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+    .thumb button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:1;z-index:2}
+    .lpc-row{display:flex;gap:8px}
+    .lpc-row input{flex:1;min-width:0}
+    .lpc-row .btn{flex-shrink:0;padding:10px 16px}
+    .lpc-res{margin-top:8px;font-size:.88rem;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#f6faf7;display:none}
+    .lpc-res.err{border-color:#f0c4bf;background:#fff5f4;color:#8e2a1f}
+    input[readonly]{color:var(--muted)}
+    .sp-head{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);padding:0 12px 4px}
+    .sp-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;background:#f8fbf9;padding:10px 12px;margin-top:8px}
+    .sp-row div{flex:1;min-width:0}
+    .sp-row small{display:block;color:var(--muted);font-size:.78rem}
+    .sp-row input{width:100px;flex-shrink:0;text-align:center;background:#fff}
+    .sp-total{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--green-2);border-radius:10px;padding:12px 14px;margin-top:10px;font-weight:700;font-size:1.05rem;background:#fff}
+    .gl-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+    .gl-filters input{grid-column:1/-1}
+    .gl-item{border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-top:6px;font-size:.86rem;background:#fff;cursor:pointer}
+    .gl-item:hover{border-color:var(--green-2)}
+    .gl-item small{display:block;color:var(--muted)}
+    .gl-sel{border:1px solid var(--green-2);background:#e9f5ee;border-radius:8px;padding:9px 12px;font-size:.88rem;margin-top:8px;display:flex;gap:8px;align-items:center}
+    .gl-sel span{flex:1}
+    .muted{color:var(--muted);font-size:.85rem;padding:6px 2px}
+    .bottom .btn-back2{flex:0 0 auto}
+    .done-list{text-align:left;font-size:.9rem;margin:8px 0 0;padding-left:18px}
+  </style>
+</head>
+<body data-url="index.html" data-form="gfp">
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="btn-back" href="index.html">← Back</a>
+    <h1>Grievance, Fencing & Plantation</h1>
+  </div>
+
+  <div class="steps" id="steps"></div>
+
+  <div id="draftBar" class="gps-box warn" style="display:none;margin-bottom:10px">
+    A saved draft was found on this phone (photos and files must be added again).
+    <button class="btn" type="button" onclick="restoreDraft()">Restore</button>
+    <button class="btn" type="button" onclick="discardDraft()">Discard</button>
+  </div>
+
+  <span class="label" style="margin-top:0" id="sidLabel">Submission ID</span>
+  <div class="sid" id="sid"></div>
+
+  <div class="errors" id="errors" style="margin-top:12px"></div>
+
+  <div id="form"></div>
+</div>
+
+<div class="bottom">
+  <button class="btn" type="button" onclick="saveDraft(true)">Save Draft</button>
+  <button class="btn btn-back2" type="button" id="prevBtn" onclick="go(step - 1)">‹ Back</button>
+  <button class="btn btn-primary" type="button" id="nextBtn" onclick="next()">Next ›</button>
+</div>
+
+<div class="overlay" id="done"><div class="modal">
+  <div style="font-size:2.4rem">✅</div>
+  <h3 style="margin:6px 0">Submitted</h3>
+  <ul class="done-list" id="doneList"></ul>
+  <div style="display:flex;gap:10px;margin-top:14px">
+    <a class="btn" style="flex:1;text-decoration:none" href="index.html">Home</a>
+    <a class="btn btn-primary" style="flex:1;text-decoration:none" href="grievance-fencing-plantation.html">New entry</a>
+  </div>
+</div></div>
+
+<!-- Shared pieces for every form page: overlays + helper functions + surveyor picker -->
+<div class="overlay" id="busy"><div class="modal"><div class="spinner"></div><div id="busyText">Saving…</div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let BOOT = null, surveyor = null;
+
+function newId(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random()*16|0; return (c==='x'?r:(r&0x3|0x8)).toString(16); });
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg, ms){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms||2500); }
+function busy(on, text){ $('busy').classList.toggle('show', on); if (text) $('busyText').textContent = text; }
+// talks to the Apps Script in the background (no Google login needed)
+async function run(fn, arg){
+  let r;
+  try {
+    r = await fetch(window.SM_API_URL, {
+      method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, arg: arg })
+    });
+  } catch (e) { throw new Error('No connection to the server — check the internet'); }
+  const text = await r.text();
+  let j;
+  try { j = JSON.parse(text); }
+  catch (e) { throw new Error('The server did not answer correctly — check SM_API_URL in config.js and deploy the script as a New version'); }
+  if (!j.ok) throw new Error(j.error || 'Server error');
+  return j.result;
+}
+function store(k, v){ try { v===undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function load(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+function fillSelect(sel, items, placeholder){
+  sel.innerHTML = '<option value="">— ' + placeholder + ' —</option>' +
+    items.map(i => typeof i === 'string' ? `<option>${esc(i)}</option>` : `<option value="${esc(i.value)}">${esc(i.label)}</option>`).join('');
+}
+function toBase64(blob){
+  return new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = fail; r.readAsDataURL(blob); });
+}
+function guessMime(n){
+  const e = (n.split('.').pop() || '').toLowerCase();
+  return ({kml:'application/vnd.google-earth.kml+xml',kmz:'application/vnd.google-earth.kmz',geojson:'application/geo+json',
+           json:'application/json',gpx:'application/gpx+xml',zip:'application/zip',pdf:'application/pdf',
+           jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',heic:'image/heic'})[e] || 'application/octet-stream';
+}
+function todayLocal(){ const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+
+// ── surveyor (typed by hand; names from the Surveyors tab are only suggestions)
+//    needs #surveyorName, #surveyorList (datalist) and #surveyorEmail on the page.
+//    The email is CHOSEN from a list (signed-in account, Surveyors tab emails, or
+//    "Other" to type one) – nothing is filled in from the Google login by itself.
+const OTHER_EMAIL = '__other__';
+function tidyName(v){
+  return String(v || '').replace(/\s+/g, ' ').trim()
+    .split(' ').map(w => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
+}
+function knownByName(n){
+  n = tidyName(n).toLowerCase();
+  return (BOOT && BOOT.surveyors || []).find(s => s.name.toLowerCase() === n) || null;
+}
+function chosenEmail(){
+  const sel = $('surveyorEmailSel');
+  if (!sel) return $('surveyorEmail').value.trim();
+  return sel.value === OTHER_EMAIL ? $('surveyorEmail').value.trim() : sel.value;
+}
+function setEmail(v){                        // select it in the list, or put it under "Other"
+  const sel = $('surveyorEmailSel'), inp = $('surveyorEmail');
+  v = String(v || '').trim();
+  if (!v){ sel.value = ''; inp.value = ''; }
+  else if (Array.from(sel.options).some(o => o.value.toLowerCase() === v.toLowerCase())){
+    sel.value = Array.from(sel.options).find(o => o.value.toLowerCase() === v.toLowerCase()).value; inp.value = '';
+  } else { sel.value = OTHER_EMAIL; inp.value = v; }
+  inp.style.display = sel.value === OTHER_EMAIL ? 'block' : 'none';
+}
+function readSurveyor(){
+  const name = tidyName($('surveyorName').value);
+  const email = chosenEmail();
+  store('sm_surveyor', { name: name, email: email });
+  if (!name){ surveyor = null; return null; }
+  const known = knownByName(name);
+  surveyor = { name: known ? known.name : name, email: email, role: known ? known.role : '' };
+  return surveyor;
+}
+function setupSurveyor(){
+  $('surveyorList').innerHTML = (BOOT.surveyors || []).map(s => `<option value="${esc(s.name)}">`).join('');
+
+  // build the email chooser just above the existing email box
+  const inp = $('surveyorEmail');
+  const sel = document.createElement('select');
+  sel.id = 'surveyorEmailSel';
+  const seen = {}, opts = [];
+  const add = (v, label) => { const k = v.toLowerCase(); if (v && !seen[k]){ seen[k] = 1; opts.push({ value: v, label }); } };
+  if (BOOT.email) add(BOOT.email, BOOT.email + '  (signed in on this phone)');
+  (BOOT.surveyors || []).forEach(s => add(s.email, s.email + '  — ' + s.name));
+  fillSelect(sel, opts, 'Select email');
+  sel.insertAdjacentHTML('beforeend', `<option value="${OTHER_EMAIL}">Other email (type it)…</option>`);
+  inp.parentNode.insertBefore(sel, inp);
+  inp.placeholder = 'Type the email address';
+  inp.style.marginTop = '8px';
+  inp.style.display = 'none';
+
+  // only what this phone used last time is filled in – never the Google login
+  const saved = load('sm_surveyor') || {};
+  $('surveyorName').value = saved.name || '';
+  setEmail(saved.email || '');
+
+  sel.addEventListener('change', () => {
+    delete sel.dataset.auto;
+    inp.style.display = sel.value === OTHER_EMAIL ? 'block' : 'none';
+    if (sel.value === OTHER_EMAIL) inp.focus();
+    readSurveyor();
+  });
+  inp.addEventListener('input', readSurveyor);
+  ['input', 'change'].forEach(ev => $('surveyorName').addEventListener(ev, readSurveyor));
+
+  // after typing a name: tidy it, and suggest that person's email if none is chosen yet
+  $('surveyorName').addEventListener('blur', () => {
+    const known = knownByName($('surveyorName').value);
+    if (sel.dataset.auto && (!known || known.email.toLowerCase() !== chosenEmail().toLowerCase())){ setEmail(''); delete sel.dataset.auto; }
+    if (known && known.email && !chosenEmail()){ setEmail(known.email); sel.dataset.auto = '1'; }
+    $('surveyorName').value = known ? known.name : tidyName($('surveyorName').value);
+    readSurveyor();
+  });
+  readSurveyor();
+}
+</script>
+
+
+<script>
+const FORM_KEY = document.body.dataset.form;
+const DRAFT_KEY = 'sm_draft_' + FORM_KEY;
+
+// one ID for the whole entry + one per section (each section is its own row, in its own tab)
+let IDS = { combined: newId(), g: newId(), f: newId(), p: newId() };
+let V = { g: {}, f: {}, p: {} };                 // answers per section
+let SKIP = { g: false, f: false, p: false };      // "nothing to record" per section
+let step = 0, maxStep = 0, submitting = false, dirty = false, GPS = null, ADDR = null;
+const FILES = { 'g:grievance_photo': [], 'p:plantation_map': [] };
+const UPLOAD_WORK = { 'g:grievance_photo': 'Grievance Photos', 'p:plantation_map': 'Plantation Maps' };
+
+const has = (k, id, v) => (V[k][id] || []).indexOf(v) !== -1;
+const REG = () => has('g', 'grievance_stage', 'registration');
+const RES = () => has('g', 'grievance_stage', 'resolution');
+const AUTO = 'Auto — set after LPC lookup';
+
+// ── the form: same sections, fields, options and stored values as the old app
+const STEPS = [
+  { key: 'g', title: 'Grievance Record', short: 'Grievance', icon: '⚠️', sections: [
+    { title: 'GRIEVANCE STAGE', fields: [
+      { id: 'grievance_stage', label: 'Stage', type: 'many', req: true, opts: 'grievanceStages' },
+      { id: 'grievance_id_ref', label: 'Grievance ID (for Resolution — from Registration record)', type: 'glookup', show: RES,
+        hint: 'Search by District / Block / GP to find the registered grievance' }
+    ]},
+    { title: 'LOCATION', fields: [
+      { id: 'district_code', label: 'District', type: 'district', req: true, gps: true },
+      { id: 'block_circle_code', label: 'Block', type: 'block', req: true, gps: true },
+      { id: 'gp_name', label: 'Gram Panchayat', type: 'text', gps: true },
+      { id: 'gps_lat', label: 'GPS Latitude (auto-filled)', type: 'coord' },
+      { id: 'gps_lng', label: 'GPS Longitude (auto-filled)', type: 'coord' }
+    ]},
+    { title: 'AFFECTED PLOT / BENEFICIARY', hint: 'Fill at least one of LPC, DBC, or Beneficiary Name', show: REG, oneOf: ['lpc_id', 'dbc_id', 'beneficiary_name'], fields: [
+      { id: 'lpc_id', label: 'Land Parcel Code (LPC)', type: 'text' },
+      { id: 'dbc_id', label: 'DB Code (DBC)', type: 'text' },
+      { id: 'beneficiary_name', label: 'Beneficiary Name', type: 'text' }
+    ]},
+    { title: 'GRIEVANCE DETAILS', show: REG, fields: [
+      { id: 'grievance_typology', label: 'Typology (select all that apply)', type: 'many', req: true, opts: 'grievanceTypology' },
+      { id: 'grievance_typology_other', label: 'If Other — describe', type: 'text', show: () => has('g', 'grievance_typology', 'other') },
+      { id: 'grievance_description', label: 'Grievance Description', type: 'textarea', req: true },
+      { id: 'grievance_date', label: 'Date of Grievance', type: 'date', req: true }
+    ]},
+    { title: 'RESOLUTION DETAILS', show: RES, fields: [
+      { id: 'resolution_description', label: 'Resolution Description', type: 'textarea', req: true },
+      { id: 'resolution_date', label: 'Date Resolved', type: 'date', req: true },
+      { id: 'resolution_by', label: 'Resolved By', type: 'text' }
+    ]},
+    { title: 'UPLOADS', fields: [
+      { id: 'grievance_photo', label: 'Photo (GPS timestamped)', type: 'photo', accept: 'image/*', gallery: 'Gallery' }
+    ]},
+    { title: 'SURVEY META', keep: true, fields: [
+      { id: 'remarks', label: 'Remarks', type: 'textarea', show: () => !SKIP.g },
+      { id: 'surveyor', label: 'Surveyor (for all three sections)', type: 'surveyor', req: true }
+    ]}
+  ]},
+  { key: 'f', title: 'Fencing Details', short: 'Fencing', icon: '🚧', sections: [
+    { title: 'PLOT & BENEFICIARY', fields: [
+      { id: 'lpc_id', label: 'Land Parcel Code (LPC)', type: 'lpc', req: true },
+      { id: 'district_code', label: 'District', type: 'auto' },
+      { id: 'block_circle_code', label: 'Block', type: 'auto' },
+      { id: 'beneficiary_names', label: 'Beneficiary Name(s)', type: 'auto' },
+      { id: 'area_ha', label: 'Land Area (Ha)', type: 'auto' },
+      { id: 'fencing_date', label: 'Fencing Complete Date', type: 'date', req: true }
+    ]},
+    { title: 'MATERIALS', fields: [
+      { id: 'num_poles', label: 'No. of Poles', type: 'number' },
+      { id: 'num_wire_bundle', label: 'No. of Bundle Wire', type: 'number' },
+      { id: 'fencing_type', label: 'Type of Fencing', type: 'many', opts: 'fencingTypes' },
+      { id: 'fencing_type_other', label: 'If Other — describe fencing type', type: 'text', show: () => has('f', 'fencing_type', 'other') },
+      { id: 'fencing_condition', label: 'Fencing Condition', type: 'many', opts: 'fencingConditions' }
+    ]},
+    { title: 'SURVEY META', fields: [
+      { id: 'responsible_person', label: 'Responsible Person', type: 'text' },
+      { id: 'remarks', label: 'Remarks', type: 'textarea' },
+      { id: 'surveyor_view', label: 'Surveyor', type: 'surveyorView' }
+    ]}
+  ]},
+  { key: 'p', title: 'Plantation Details', short: 'Plantation', icon: '🌱', sections: [
+    { title: 'PLOT & BENEFICIARY', fields: [
+      { id: 'lpc_id', label: 'Land Parcel Code (LPC)', type: 'lpc', req: true },
+      { id: 'district_code', label: 'District', type: 'auto' },
+      { id: 'block_circle_code', label: 'Block', type: 'auto' },
+      { id: 'year', label: 'Plantation Year', type: 'auto' },
+      { id: 'beneficiary_names', label: 'Beneficiary Name(s)', type: 'auto' },
+      { id: 'area_ha', label: 'Land Area (Ha)', type: 'auto' },
+      { id: 'plantation_date', label: 'Plantation Complete Date', type: 'date', req: true },
+      { id: 'fencing_status', label: 'Fencing Status at Plantation', type: 'many', opts: 'fencingStatus' }
+    ]},
+    { title: 'SPECIES COUNT', fields: [
+      { id: 'species_counts', label: 'Species — enter sapling count per species (0 or blank if not planted)', type: 'species', req: true },
+      { id: 'total_saplings', label: 'Total Saplings (auto-sum)', type: 'total' }
+    ]},
+    { title: 'UPLOADS', fields: [
+      { id: 'plantation_map', label: 'Plantation Map', type: 'photo', accept: 'image/*,application/pdf,.pdf,.kml', gallery: 'Gallery / File' }
+    ]},
+    { title: 'SURVEY META', fields: [
+      { id: 'responsible_person', label: 'Responsible Person', type: 'text' },
+      { id: 'remarks', label: 'Remarks', type: 'textarea' },
+      { id: 'surveyor_view', label: 'Surveyor', type: 'surveyorView' }
+    ]}
+  ]}
+];
+
+// ── draw (all three steps are on the page; only the current one is shown)
+let SHOWS = [];
+function render(){
+  SHOWS = [];
+  $('form').innerHTML = STEPS.map((s, i) => `<div id="step${i}" style="display:none">
+      <div class="step-title">${s.icon} ${esc(s.title)}</div>
+      <label class="skipbox"><input type="checkbox" data-skip="${s.key}" ${SKIP[s.key] ? 'checked' : ''}>
+        Nothing to record for ${esc(s.short)} this time — skip this section</label>
+      ${s.sections.map((sec, j) => {
+        const id = `sec_${s.key}_${j}`;
+        SHOWS.push([id, () => (!SKIP[s.key] || sec.keep) && (!sec.show || sec.show())]);
+        return `<div class="card" id="${id}"><div class="card-h">${esc(sec.title)}</div><div class="card-b">` +
+          (sec.hint ? `<div class="hint" style="margin-top:12px">${esc(sec.hint)}</div>` : '') +
+          sec.fields.map(f => fieldHtml(s.key, f)).join('') + `</div></div>`;
+      }).join('')}
+    </div>`).join('');
+  STEPS.forEach(s => s.sections.forEach(sec => sec.fields.forEach(f => afterDraw(s.key, f))));
+  setupSurveyor();
+  $('surveyorName').addEventListener('input', e => e.target.classList.remove('invalid'));
+  go(step, true);
+}
+function fieldHtml(k, f){
+  const fid = k + ':' + f.id;
+  if (f.show) SHOWS.push(['w_' + fid, f.show]);
+  const lab = `<span class="label">${esc(f.label)}${f.req ? '<span class="req">*</span>' : ''}</span>` + (f.hint ? `<div class="hint">${esc(f.hint)}</div>` : '');
+  const val = V[k][f.id] == null ? '' : V[k][f.id];
+  const gps = f.gps ? `<div><span class="gps-chip" onclick="gpsFill('${f.id}')">📍 Auto-fill from GPS</span></div>` : '';
+  let body = '';
+  switch (f.type){
+    case 'text': body = `<input type="text" data-f="${fid}" value="${esc(val)}">`; break;
+    case 'textarea': body = `<textarea data-f="${fid}">${esc(val)}</textarea>`; break;
+    case 'date': body = `<input type="date" data-f="${fid}" value="${esc(val)}" max="${todayLocal()}">`; break;
+    case 'number': body = `<input type="number" data-f="${fid}" min="0" step="1" inputmode="numeric" value="${esc(val)}">`; break;
+    case 'coord': body = `<input type="number" data-f="${fid}" step="any" inputmode="decimal" value="${esc(val)}">`; break;
+    case 'district': case 'block': body = `<select data-f="${fid}"></select>`; break;
+    case 'many': { const cur = V[k][f.id] || [];
+      body = `<div class="chips" data-chips="${fid}">` + BOOT.lists[f.opts].map(o =>
+        `<button type="button" class="chip ${cur.indexOf(o[0]) !== -1 ? 'on' : ''}" data-v="${o[0]}">${esc(o[1])}</button>`).join('') + `</div>`; break; }
+    case 'auto': body = `<input type="text" readonly data-auto="${fid}" placeholder="${AUTO}">`; break;
+    case 'lpc': body = `<div class="lpc-row"><input type="text" data-f="${fid}" placeholder="e.g. 1050001" inputmode="numeric" value="${esc(val)}">
+        <button class="btn btn-primary" type="button" onclick="lookup('${k}')">🔍 Look up</button></div><div class="lpc-res" id="lres_${k}"></div>`; break;
+    case 'photo': body = `<div class="ph-btns">
+        <label class="ph-cam">📷 Take Photo<input type="file" accept="image/*" capture="environment" data-up="${fid}"></label>
+        <label class="ph-gal">🖼 ${esc(f.gallery)}<input type="file" accept="${f.accept}" data-up="${fid}"></label></div>
+        <div class="thumbs" id="thumbs_${fid}"></div>`; break;
+    case 'species': body = `<div class="sp-head"><span>Species</span><span>Count</span></div>` +
+      BOOT.lists.species.filter(s => s.code !== 'OTH').map(s => {
+        const m = s.name.match(/^(.*?)\s*\((.*)\)$/) || [0, s.name, ''];
+        const c = (V.p.species_counts || {})[s.code];
+        return `<div class="sp-row"><div>${esc(m[1])}<small>${esc(m[2])}</small></div>
+          <input type="number" min="0" step="1" inputmode="numeric" data-sp="${s.code}" value="${c == null ? '' : esc(c)}"></div>`;
+      }).join('') + `<div class="sp-total"><span>Total Saplings</span><span id="spTotal">0</span></div>`; break;
+    case 'total': body = `<input type="text" readonly id="spTotal2" value="0">`; break;
+    case 'glookup': body = `<div class="gl-filters"><select id="glDist"></select><select id="glBlock"></select>
+        <input type="text" id="glQ" placeholder="Search GP, beneficiary, LPC…"></div>
+        <button class="btn" type="button" style="width:100%" onclick="loadGrievances()">🔄 Show open grievances</button>
+        <div id="glSel"></div><div id="glList"></div>`; break;
+    case 'surveyor': body = `<input type="text" id="surveyorName" list="surveyorList" placeholder="Type your full name" autocomplete="name" autocapitalize="words">
+        <datalist id="surveyorList"></datalist>
+        <label class="label" for="surveyorEmail">Surveyor Email</label>
+        <input type="email" id="surveyorEmail" placeholder="name@example.com (optional)" autocomplete="email" inputmode="email">`; break;
+    case 'surveyorView': body = `<div class="pill"><span class="svName">—</span><a href="#" onclick="go(0);setTimeout(()=>$('surveyorName').focus(),300);return false">change</a></div>`; break;
+  }
+  return `<div class="fw" id="w_${fid}">${lab}${body}${gps}</div>`;
+}
+function afterDraw(k, f){
+  if (f.type === 'district'){
+    const d = BOOT.lists.adminDistricts;
+    const sel = document.querySelector(`[data-f="${k}:district_code"]`);
+    fillSelect(sel, Object.keys(d).map(c => ({ value: c, label: d[c].label + ' (' + c + ')' })), 'Select');
+    sel.value = V[k].district_code || '';
+  }
+  if (f.type === 'block') fillBlocks(k);
+  if (f.type === 'photo') drawFiles(k + ':' + f.id);
+  if (f.type === 'auto') showAuto(k);
+  if (f.type === 'species') sumSpecies();
+  if (f.type === 'glookup'){
+    const d = BOOT.lists.adminDistricts;
+    fillSelect($('glDist'), Object.keys(d).map(c => ({ value: c, label: d[c].label + ' (' + c + ')' })), 'District');
+    glBlocks(); drawGlSel();
+    $('glDist').onchange = () => { glBlocks(); loadGrievances(); };
+    $('glBlock').onchange = loadGrievances;
+    let t; $('glQ').oninput = () => { clearTimeout(t); t = setTimeout(loadGrievances, 500); };
+  }
+}
+function fillBlocks(k){
+  const sel = document.querySelector(`[data-f="${k}:block_circle_code"]`);
+  const d = BOOT.lists.adminDistricts[V[k].district_code];
+  fillSelect(sel, d ? Object.keys(d.blocks).map(c => ({ value: c, label: d.blocks[c] + ' (' + c + ')' })) : [], d ? 'Select' : 'Select district first');
+  if (d && d.blocks[V[k].block_circle_code]) sel.value = V[k].block_circle_code; else { V[k].block_circle_code = ''; sel.value = ''; }
+}
+function applyShow(){ SHOWS.forEach(([id, fn]) => { const el = $(id); if (el) el.style.display = fn() ? '' : 'none'; }); }
+
+// ── steps
+function go(i, quiet){
+  i = Math.max(0, Math.min(2, i));
+  step = i; maxStep = Math.max(maxStep, i);
+  STEPS.forEach((s, j) => $('step' + j).style.display = j === i ? '' : 'none');
+  $('steps').innerHTML = STEPS.map((s, j) => `<div class="step ${j === i ? 'on' : (j < maxStep || j < i) ? 'done' : ''} ${SKIP[s.key] ? 'skip' : ''}" onclick="jump(${j})">
+      <b>${j + 1}</b>${esc(s.short)}</div>`).join('');
+  $('sidLabel').textContent = 'Submission ID (' + STEPS[i].title + ')';
+  $('sid').textContent = IDS[STEPS[i].key];
+  $('prevBtn').style.display = i === 0 ? 'none' : '';
+  $('nextBtn').textContent = i === 2 ? 'Submit Survey' : 'Next: ' + STEPS[i + 1].short + ' ›';
+  document.querySelectorAll('.svName').forEach(e => e.textContent = surveyor ? '✓ ' + surveyor.name + (surveyor.email ? ' · ' + surveyor.email : '') : 'Type your name in section 1');
+  applyShow();
+  if (!quiet){ $('errors').style.display = 'none'; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  // Plantation usually follows on the same plot as Fencing → copy the LPC across
+  if (i === 2 && !quiet && !SKIP.f && V.f.lpc_id && !V.p.lpc_id){
+    V.p.lpc_id = V.f.lpc_id; document.querySelector('[data-f="p:lpc_id"]').value = V.p.lpc_id;
+    if (V.f._found){ ['district_code', 'block_circle_code', 'beneficiary_names', 'area_ha', 'area_sqm', 'dbc_id', 'year', '_found'].forEach(x => V.p[x] = V.f[x]); showAuto('p'); }
+    else lookup('p');
+    toast('LPC ' + V.p.lpc_id + ' copied from Fencing — change it if different');
+  }
+}
+function jump(j){ if (j <= maxStep) go(j); else next(); }
+async function next(){
+  if (step < 2){
+    if (!(await validateStep(step, true))) return;
+    go(step + 1); saveDraft(false);
+  } else submitForm();
+}
+
+// ── clicks / typing
+$('form').addEventListener('click', e => {
+  const chip = e.target.closest('.chip'); if (!chip) return;
+  const [k, id] = chip.parentNode.dataset.chips.split(':'), v = chip.dataset.v, a = V[k][id] = V[k][id] || [];
+  const i = a.indexOf(v); i === -1 ? a.push(v) : a.splice(i, 1);
+  chip.classList.toggle('on', i === -1); dirty = true;
+  chip.closest('.fw').classList.remove('bad');
+  applyShow();
+});
+$('form').addEventListener('input', onInput);
+$('form').addEventListener('change', onInput);
+function onInput(e){
+  const t = e.target; dirty = true; t.classList.remove('invalid');
+  const w = t.closest('.fw'); if (w) w.classList.remove('bad');
+  if (t.dataset.skip){ if (e.type === 'change'){ SKIP[t.dataset.skip] = t.checked; go(step, true); } return; }
+  if (t.dataset.up){ if (e.type === 'change') addFiles(t.dataset.up, t); return; }
+  if (t.dataset.sp){ (V.p.species_counts = V.p.species_counts || {})[t.dataset.sp] = t.value; sumSpecies(); $('w_p:species_counts').classList.remove('bad'); return; }
+  if (!t.dataset.f) return;
+  const [k, id] = t.dataset.f.split(':');
+  if (id === 'lpc_id' && STEPS.find(s => s.key === k).sections[0].fields[0].type === 'lpc' && V[k].lpc_id !== t.value.trim()){
+    V[k].lpc_id = t.value.trim(); clearAuto(k); return;           // new LPC → old lookup no longer valid
+  }
+  V[k][id] = t.value;
+  if (id === 'district_code' && t.tagName === 'SELECT') fillBlocks(k);
+}
+document.addEventListener('focusout', e => {                      // look the plot up as soon as the LPC is typed
+  const f = e.target.dataset && e.target.dataset.f;
+  if (f === 'f:lpc_id' || f === 'p:lpc_id'){ const k = f[0]; if (V[k].lpc_id && !V[k]._found && V[k]._for !== V[k].lpc_id) lookup(k); }
+});
+
+// ── LPC look-up (Plots tab) → District, Block, Beneficiary, Area, Year, DBC
+const AUTO_KEYS = ['district_code', 'block_circle_code', 'beneficiary_names', 'area_ha', 'area_sqm', 'dbc_id', 'year', '_found', '_for'];
+function clearAuto(k){ AUTO_KEYS.forEach(x => delete V[k][x]); showAuto(k); const r = $('lres_' + k); if (r) r.style.display = 'none'; }
+function showAuto(k){
+  const d = BOOT.lists.adminDistricts[V[k].district_code];
+  const shown = { district_code: d ? d.label + ' (' + V[k].district_code + ')' : '',
+                  block_circle_code: d && d.blocks[V[k].block_circle_code] ? d.blocks[V[k].block_circle_code] + ' (' + V[k].block_circle_code + ')' : '',
+                  beneficiary_names: V[k].beneficiary_names || '', area_ha: V[k].area_ha || '', year: V[k].year || '' };
+  document.querySelectorAll(`[data-auto^="${k}:"]`).forEach(inp => inp.value = shown[inp.dataset.auto.split(':')[1]] || '');
+}
+async function lookup(k){
+  const lpc = String(V[k].lpc_id || '').trim(), res = $('lres_' + k);
+  if (!lpc){ toast('Type an LPC first'); return false; }
+  res.className = 'lpc-res'; res.style.display = 'block'; res.textContent = 'Looking up ' + lpc + '…';
+  try {
+    const r = await run('lookupPlot', lpc);
+    if (String(V[k].lpc_id).trim() !== lpc) return false;           // the LPC was changed meanwhile
+    V[k]._for = lpc;
+    if (!r.found){
+      clearAuto(k); V[k]._for = lpc;
+      res.className = 'lpc-res err'; res.style.display = 'block';
+      res.innerHTML = 'LPC <b>' + esc(lpc) + '</b> not found in the Plots tab — check the number (you can still continue).';
+      return false;
+    }
+    Object.assign(V[k], { district_code: r.district_code, block_circle_code: r.block_circle_code, beneficiary_names: r.beneficiary_names,
+                          area_ha: r.area_ha, area_sqm: r.area_sqm, dbc_id: r.dbc, year: r.year, _found: true });
+    showAuto(k);
+    const d = BOOT.lists.adminDistricts[r.district_code];
+    res.innerHTML = '✓ <b>' + esc(d ? d.label : r.district_code) + '</b> / ' + esc(d && d.blocks[r.block_circle_code] || r.block_circle_code || '?') +
+      (r.year ? ' • ' + esc(r.year) : '') + (r.area_ha ? ' • ' + esc(r.area_ha) + ' ha' : '');
+    $('w_' + k + ':lpc_id').classList.remove('bad'); dirty = true;
+    return true;
+  } catch (err){ res.className = 'lpc-res err'; res.textContent = 'Look-up failed: ' + (err.message || err); return false; }
+}
+
+// ── species total
+function sumSpecies(){
+  const t = Object.values(V.p.species_counts || {}).reduce((s, x) => s + (parseInt(x, 10) || 0), 0);
+  if ($('spTotal')) $('spTotal').textContent = t;
+  if ($('spTotal2')) $('spTotal2').value = t;
+  return t;
+}
+
+// ── Resolution: pick the registered grievance (from the Grievance tab)
+function glBlocks(){
+  const d = BOOT.lists.adminDistricts[$('glDist').value];
+  fillSelect($('glBlock'), d ? Object.keys(d.blocks).map(c => ({ value: c, label: d.blocks[c] + ' (' + c + ')' })) : [], 'Block');
+}
+async function loadGrievances(){
+  const box = $('glList'); box.innerHTML = '<div class="muted">Loading…</div>';
+  try {
+    const list = await run('listGrievances', { district: $('glDist').value, block: $('glBlock').value, q: $('glQ').value });
+    if (!list.length){ box.innerHTML = '<div class="muted">No open grievances found</div>'; return; }
+    box.innerHTML = list.map((g, i) => `<div class="gl-item" data-i="${i}"><b>${esc(g.id.slice(0, 8))}</b> • ${esc(g.beneficiary_name || g.lpc_id || g.dbc_id || '—')} • ${esc(g.typology)}
+        <small>${esc(g.date)} · ${esc(g.district_code)} ${esc(g.block_circle_code)} ${esc(g.gp_name)} — ${esc(g.description)}</small></div>`).join('');
+    box.querySelectorAll('.gl-item').forEach(el => el.onclick = () => pickGrievance(list[+el.dataset.i]));
+  } catch (err){ box.innerHTML = '<div class="muted">Could not load: ' + esc(err.message || err) + '</div>'; }
+}
+function pickGrievance(g){
+  const v = V.g;
+  v.grievance_id_ref = g.id; v._ref_label = g.id.slice(0, 8) + ' — ' + (g.beneficiary_name || g.lpc_id || '');
+  ['lpc_id', 'dbc_id', 'beneficiary_name', 'gp_name'].forEach(x => { if (g[x] && !v[x]){ v[x] = g[x]; const el = document.querySelector(`[data-f="g:${x}"]`); if (el) el.value = g[x]; } });
+  if (g.district_code && !v.district_code && BOOT.lists.adminDistricts[g.district_code]){
+    v.district_code = g.district_code; document.querySelector('[data-f="g:district_code"]').value = g.district_code;
+    v.block_circle_code = String(parseInt(g.block_circle_code, 10)); fillBlocks('g');
+  }
+  $('glList').innerHTML = ''; drawGlSel(); dirty = true;
+}
+function drawGlSel(){
+  $('glSel').innerHTML = V.g.grievance_id_ref ? `<div class="gl-sel"><span>✓ Selected: <b>${esc(V.g._ref_label || V.g.grievance_id_ref)}</b></span>
+     <button class="x" type="button" onclick="V.g.grievance_id_ref='';drawGlSel()">×</button></div>` : '';
+}
+
+// ── GPS: latitude / longitude, and District / Block / GP from the map (OpenStreetMap)
+function getPos(){
+  if (GPS && Date.now() - GPS.t < 120000) return Promise.resolve(GPS);
+  return new Promise((ok, fail) => {
+    if (!navigator.geolocation) return fail(new Error('GPS not available on this device'));
+    navigator.geolocation.getCurrentPosition(p => { GPS = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; ADDR = null; ok(GPS); },
+      fail, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
+  });
+}
+function putCoords(){
+  ['lat', 'lng'].forEach(x => { V.g['gps_' + x] = GPS[x].toFixed(6); const el = document.querySelector(`[data-f="g:gps_${x}"]`); if (el) el.value = V.g['gps_' + x]; });
+}
+const norm = s => String(s || '').toLowerCase().replace(/\bii\b/g, '2').replace(/\bi\b/g, '1').replace(/[^a-z0-9]/g, '');
+async function gpsFill(id){
+  toast('Getting location…', 8000);
+  try {
+    await getPos(); putCoords();
+    if (!ADDR){
+      try { const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${GPS.lat}&lon=${GPS.lng}&format=json&zoom=14&addressdetails=1`, { headers: { 'Accept-Language': 'en' } });
+            ADDR = (await r.json()).address || {}; } catch (e) { ADDR = {}; }
+    }
+    const parts = Object.values(ADDR).map(norm), D = BOOT.lists.adminDistricts;
+    let msg = '';
+    if (id === 'district_code' || id === 'block_circle_code'){
+      const dc = Object.keys(D).find(c => parts.some(p => p.indexOf(norm(D[c].label)) !== -1));
+      if (dc && !V.g.district_code){ V.g.district_code = dc; document.querySelector('[data-f="g:district_code"]').value = dc; fillBlocks('g'); }
+      const d = D[V.g.district_code];
+      if (id === 'block_circle_code' && d){
+        const bc = Object.keys(d.blocks).find(c => parts.some(p => p === norm(d.blocks[c]) || p.indexOf(norm(d.blocks[c])) === 0));
+        if (bc){ V.g.block_circle_code = bc; document.querySelector('[data-f="g:block_circle_code"]').value = bc; }
+        else msg = ' — block not recognised, please choose it';
+      }
+      if (!V.g.district_code) msg = ' — district not recognised, please choose it';
+    }
+    if (id === 'gp_name'){
+      const gp = ADDR.municipality || ADDR.subdistrict || ADDR.village || ADDR.town || ADDR.suburb || '';
+      if (gp && !V.g.gp_name){ V.g.gp_name = gp; document.querySelector('[data-f="g:gp_name"]').value = gp; }
+      else if (!gp) msg = ' — type the Gram Panchayat';
+    }
+    (id === 'gp_name' ? [id] : ['district_code', 'block_circle_code']).forEach(x => {
+      if (!V.g[x]) return;
+      $('w_g:' + x).classList.remove('bad'); document.querySelectorAll(`[data-f="g:${x}"]`).forEach(e => e.classList.remove('invalid'));
+    });
+    dirty = true;
+    toast('📍 ' + GPS.lat.toFixed(5) + ', ' + GPS.lng.toFixed(5) + msg + '. Please check.', 5000);
+  } catch (e){ toast('GPS failed: ' + (e.message || e) + '. Turn on location and allow access.', 6000); }
+}
+
+// ── photos / files
+async function addFiles(field, input){
+  const list = Array.from(input.files || []); input.value = '';
+  const maxMb = BOOT ? BOOT.maxFileMb : 40;
+  for (const file of list.slice(0, 1)){
+    if (file.size > maxMb * 1048576){ toast(file.name + ' is larger than ' + maxMb + ' MB', 4000); continue; }
+    if (!file.size){ toast(file.name + ' is empty (0 bytes) — pick it again', 4000); continue; }
+    const isImg = /^image\//.test(file.type), blob = isImg ? await shrink(file) : file;
+    FILES[field].forEach(it => it.url && URL.revokeObjectURL(it.url));
+    FILES[field] = [{ blob, name: file.name || ('photo_' + Date.now() + '.jpg'), mimeType: blob.type || guessMime(file.name || ''), url: isImg ? URL.createObjectURL(blob) : '' }];
+  }
+  $('w_' + field).classList.remove('bad'); dirty = true; drawFiles(field);
+}
+function drawFiles(field){
+  const box = $('thumbs_' + field); if (!box) return;
+  box.innerHTML = FILES[field].map((p, i) => `<div class="thumb">${p.url ? `<img src="${p.url}" alt="">` : '📄 ' + esc(p.name)}<button type="button" data-rm="${i}">×</button></div>`).join('');
+  box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const it = FILES[field].splice(+b.dataset.rm, 1)[0]; if (it.url) URL.revokeObjectURL(it.url); drawFiles(field); });
+}
+async function shrink(f){
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 1.5 * 1048576 || !window.createImageBitmap) return f;
+  try {
+    const img = await createImageBitmap(f), s = Math.min(1, 2048 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    return b && b.size < f.size ? b : f;
+  } catch (e) { return f; }
+}
+
+// ── drafts (answers only – photos and files must be added again)
+function saveDraft(show){
+  store(DRAFT_KEY, { IDS, V, SKIP, step, maxStep });
+  if (show) toast('Draft saved on this phone' + (Object.values(FILES).some(a => a.length) ? ' (photos must be added again)' : ''));
+}
+function restoreDraft(){
+  const d = load(DRAFT_KEY); if (!d) return;
+  IDS = d.IDS || IDS; V = d.V || V; SKIP = d.SKIP || SKIP; step = d.step || 0; maxStep = d.maxStep || step;
+  render(); $('draftBar').style.display = 'none'; toast('Draft restored');
+}
+function discardDraft(){ store(DRAFT_KEY); $('draftBar').style.display = 'none'; }
+
+// ── checks (per step; Submit checks all three)
+async function validateStep(i, show){
+  const s = STEPS[i], k = s.key, errs = [];
+  if (i === 0){ readSurveyor(); if (!surveyor){ errs.push('Surveyor name'); $('surveyorName').classList.add('invalid'); } }
+  if (!SKIP[k]){
+    // an LPC that was typed but not looked up yet → look it up now
+    if ((k === 'f' || k === 'p') && V[k].lpc_id && V[k]._for !== V[k].lpc_id) await lookup(k);
+    s.sections.forEach(sec => {
+      if (sec.show && !sec.show()) return;
+      if (sec.oneOf && !sec.oneOf.some(x => String(V[k][x] || '').trim())){
+        errs.push(sec.hint); sec.oneOf.forEach(x => $('w_' + k + ':' + x).classList.add('bad'));
+      }
+      sec.fields.forEach(f => {
+        if (f.show && !f.show()) return;
+        const w = $('w_' + k + ':' + f.id), val = V[k][f.id];
+        const bad = m => { errs.push(m); w.classList.add('bad'); const inp = w.querySelector('[data-f]'); if (inp) inp.classList.add('invalid'); };
+        if (f.type === 'number' && val != null && val !== '' && !/^\d+$/.test(String(val).trim())) return bad(f.label + ' — whole number');
+        if (f.type === 'species'){
+          const c = V.p.species_counts || {};
+          if (Object.values(c).some(x => String(x).trim() !== '' && !/^\d+$/.test(String(x).trim()))) return bad('Species counts — whole numbers only');
+          if (!(sumSpecies() > 0)) return bad('Species count — at least one species');
+          return;
+        }
+        if (!f.req || f.type === 'surveyor') return;
+        if (Array.isArray(val) ? !val.length : !String(val || '').trim()) bad(f.label);
+      });
+    });
+  }
+  if (show){
+    const box = $('errors');
+    if (errs.length){
+      box.innerHTML = `<b>${esc(s.title)} — please complete (${errs.length}):</b><ul>` + errs.map(e => '<li>' + esc(e) + '</li>').join('') + '</ul>';
+      box.style.display = 'block'; box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else box.style.display = 'none';
+  }
+  return errs.length === 0;
+}
+function sectionValues(k){
+  const out = {};
+  Object.keys(V[k]).forEach(x => { if (x[0] !== '_') out[x] = V[k][x]; });
+  return out;
+}
+async function submitForm(){
+  if (submitting) return;
+  if (SKIP.g && SKIP.f && SKIP.p) return toast('All three sections are skipped — fill in at least one', 4000);
+  for (let i = 0; i < 3; i++){
+    if (!(await validateStep(i, false))){ go(i); await validateStep(i, true); return; }
+  }
+  $('errors').style.display = 'none';
+  if (!navigator.onLine){ saveDraft(false); return toast('No internet. Draft saved — submit when online.', 5000); }
+  submitting = true; $('nextBtn').disabled = true; saveDraft(false);
+  try {
+    const queue = [];
+    Object.keys(FILES).forEach(fld => { if (!SKIP[fld[0]]) FILES[fld].forEach(it => queue.push([fld, it])); });
+    for (let i = 0; i < queue.length; i++){
+      const [fld, it] = queue[i], k = fld[0];
+      if (it.uploaded) continue;                                   // already sent on an earlier try
+      busy(true, `Uploading file ${i + 1} of ${queue.length}…`);
+      it.uploaded = await run('uploadFile', {
+        formKey: FORM_KEY, surveyor: surveyor.name, work: UPLOAD_WORK[fld], submissionId: IDS[k],
+        lpc: V[k].lpc_id || '', label: k === 'g' ? 'Grievance ' + (V.g.beneficiary_name || V.g.gp_name || V.g.district_code || '') : '',
+        fileName: it.name, mimeType: it.mimeType, data: await toBase64(it.blob)
+      });
+    }
+    busy(true, 'Saving…');
+    const up = f => FILES[f].map(it => it.uploaded);
+    const payload = {
+      combined_id: IDS.combined, timestamp_local: new Date().toISOString(), device_info: navigator.userAgent,
+      surveyor_name: surveyor.name, surveyor_email: surveyor.email,
+      gps: GPS ? { lat: GPS.lat, lng: GPS.lng, acc: GPS.acc } : null,
+      grievance: SKIP.g ? null : { submission_id: IDS.g, values: sectionValues('g'), photo_files: up('g:grievance_photo') },
+      fencing: SKIP.f ? null : { submission_id: IDS.f, values: sectionValues('f') },
+      plantation: SKIP.p ? null : { submission_id: IDS.p, values: sectionValues('p'), map_files: up('p:plantation_map') }
+    };
+    const res = await run('submitGfp', payload);
+    store(DRAFT_KEY); busy(false); dirty = false;
+    $('doneList').innerHTML = res.saved.map(s => `<li><b>${esc(s.tab)}</b> tab${s.row ? ', row ' + s.row : ''}<br><span class="sid" style="display:inline-block;padding:2px 6px;margin-top:3px">${esc(s.id)}</span></li>`).join('');
+    $('done').classList.add('show');
+  } catch (err) {
+    busy(false);
+    toast('Not saved: ' + (err && err.message ? err.message : err) + ' — your entry is kept, try again.', 6000);
+  } finally { submitting = false; $('nextBtn').disabled = false; }
+}
+
+// ── start
+busy(true, 'Loading…');
+run('getBootData', FORM_KEY).then(b => {
+  BOOT = b; render();
+  if (load(DRAFT_KEY)) $('draftBar').style.display = 'block';
+  busy(false);
+  // like the old app: take the GPS position for the grievance as soon as the form opens
+  getPos().then(() => { if (!V.g.gps_lat && !V.g.gps_lng) putCoords(); }).catch(() => {});
+}).catch(err => { busy(false); toast('Could not load: ' + err.message, 6000); });
+
+setInterval(() => {
+  if (dirty && BOOT && !submitting && $('draftBar').style.display === 'none' && !$('done').classList.contains('show')) saveDraft(false);
+}, 30000);
+</script>
+</body>
+</html>
