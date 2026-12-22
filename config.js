@@ -7,4 +7,4 @@ window.SM_API_URL = 'https://script.google.com/macros/s/AKfycbyTtCYeyHdC0JNGbFVt
 
 //  SM_GOOGLE_CLIENT_ID = the OAuth "Web client ID" from Google Cloud Console
 //  (the same one as GOOGLE_CLIENT_ID in Code.gs). Leave '' to switch sign-in off.
-window.SM_GOOGLE_CLIENT_ID = '';
+window.SM_GOOGLE_CLIENT_ID = '361610896210-ac4gf9oq5mra4pa4n7ekui8t61cl5llc.apps.googleusercontent.com';
