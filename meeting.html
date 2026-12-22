@@ -10,6 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <script src="config.js"></script>
+  <script src="auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <style>
   :root{
@@ -72,6 +73,14 @@
   .errors{background:#fff5f4;border:1px solid #f0c4bf;color:#8e2a1f;border-radius:10px;padding:10px 14px;font-size:.9rem;display:none}
   .errors ul{margin:6px 0 0 18px;padding:0}
   @media (max-width:520px){ .row2{grid-template-columns:1fr} }
+  /* LPC box with Fetch / GPS buttons (all forms) */
+  .lpc-row{display:flex;gap:8px}
+  .lpc-row input{flex:1;min-width:0}
+  .lpc-row .btn{flex-shrink:0;padding:10px 12px;white-space:nowrap}
+  @media (max-width:520px){ .lpc-row{flex-wrap:wrap} .lpc-row input{flex:1 1 100%} .lpc-row .btn{flex:1 1 0} }
+  .lpc-res{margin-top:8px;font-size:.88rem;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#f6faf7;display:none}
+  .lpc-res.err{border-color:#f0c4bf;background:#fff5f4;color:#8e2a1f}
+  .lpc-res button{margin-left:6px;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:999px;padding:3px 10px;font:inherit;font-size:.82rem;cursor:pointer}
 </style>
 
   <style>
@@ -148,21 +157,25 @@ function newId(){
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(msg, ms){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms||2500); }
 function busy(on, text){ $('busy').classList.toggle('show', on); if (text) $('busyText').textContent = text; }
-// talks to the Apps Script in the background (no Google login needed)
-async function run(fn, arg){
+// talks to the Apps Script in the background; with Google sign-in on, it sends this phone's sign-in pass
+async function run(fn, arg, again){
+  if (window.SM_AUTH && SM_AUTH.enabled) await SM_AUTH.ensure();
   let r;
   try {
     r = await fetch(window.SM_API_URL, {
       method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ fn: fn, arg: arg })
+      body: JSON.stringify({ fn: fn, arg: arg, auth: window.SM_AUTH ? SM_AUTH.tokens() : [] })
     });
   } catch (e) { throw new Error('No connection to the server — check the internet'); }
   const text = await r.text();
   let j;
   try { j = JSON.parse(text); }
   catch (e) { throw new Error('The server did not answer correctly — check SM_API_URL in config.js and deploy the script as a New version'); }
-  if (!j.ok) throw new Error(j.error || 'Server error');
+  if (!j.ok){
+    if (j.error === 'LOGIN_REQUIRED' && window.SM_AUTH && SM_AUTH.enabled && !again){ await SM_AUTH.expired(); return run(fn, arg, true); }
+    throw new Error(j.error || 'Server error');
+  }
   return j.result;
 }
 function store(k, v){ try { v===undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
@@ -203,6 +216,12 @@ function chosenEmail(){
 function setEmail(v){                        // select it in the list, or put it under "Other"
   const sel = $('surveyorEmailSel'), inp = $('surveyorEmail');
   v = String(v || '').trim();
+  if (authOn()){                             // website with Google sign-in: only signed-in accounts
+    const o = Array.from(sel.options).find(x => x.value.toLowerCase() === v.toLowerCase() && x.value !== ADD_ACCOUNT);
+    if (o) sel.value = o.value;
+    inp.style.display = 'none';
+    return;
+  }
   if (!v){ sel.value = ''; inp.value = ''; }
   else if (Array.from(sel.options).some(o => o.value.toLowerCase() === v.toLowerCase())){
     sel.value = Array.from(sel.options).find(o => o.value.toLowerCase() === v.toLowerCase()).value; inp.value = '';
@@ -218,6 +237,23 @@ function readSurveyor(){
   surveyor = { name: known ? known.name : name, email: email, role: known ? known.role : '' };
   return surveyor;
 }
+// website with Google sign-in (auth.js): the email list = the Google accounts signed in on this phone
+const ADD_ACCOUNT = '__add_account__';
+function authOn(){ return !!(window.SM_AUTH && SM_AUTH.enabled); }
+function fillEmailList(sel){
+  const seen = {}, opts = [];
+  const add = (v, label) => { const k = v.toLowerCase(); if (v && !seen[k]){ seen[k] = 1; opts.push({ value: v, label }); } };
+  if (authOn()){
+    SM_AUTH.accounts().forEach(a => add(a.email, a.email + (a.name ? '  — ' + a.name : '')));
+    fillSelect(sel, opts, 'Select your Google account');
+    sel.insertAdjacentHTML('beforeend', `<option value="${ADD_ACCOUNT}">➕ Use another Google account…</option>`);
+    return;
+  }
+  if (BOOT.email) add(BOOT.email, BOOT.email + '  (signed in on this phone)');
+  (BOOT.surveyors || []).forEach(s => add(s.email, s.email + '  — ' + s.name));
+  fillSelect(sel, opts, 'Select email');
+  sel.insertAdjacentHTML('beforeend', `<option value="${OTHER_EMAIL}">Other email (type it)…</option>`);
+}
 function setupSurveyor(){
   $('surveyorList').innerHTML = (BOOT.surveyors || []).map(s => `<option value="${esc(s.name)}">`).join('');
 
@@ -225,28 +261,33 @@ function setupSurveyor(){
   const inp = $('surveyorEmail');
   const sel = document.createElement('select');
   sel.id = 'surveyorEmailSel';
-  const seen = {}, opts = [];
-  const add = (v, label) => { const k = v.toLowerCase(); if (v && !seen[k]){ seen[k] = 1; opts.push({ value: v, label }); } };
-  if (BOOT.email) add(BOOT.email, BOOT.email + '  (signed in on this phone)');
-  (BOOT.surveyors || []).forEach(s => add(s.email, s.email + '  — ' + s.name));
-  fillSelect(sel, opts, 'Select email');
-  sel.insertAdjacentHTML('beforeend', `<option value="${OTHER_EMAIL}">Other email (type it)…</option>`);
+  fillEmailList(sel);
   inp.parentNode.insertBefore(sel, inp);
   inp.placeholder = 'Type the email address';
   inp.style.marginTop = '8px';
   inp.style.display = 'none';
 
-  // only what this phone used last time is filled in – never the Google login
+  // only what this phone used last time is filled in (with sign-in: the account in use)
   const saved = load('sm_surveyor') || {};
   $('surveyorName').value = saved.name || '';
   setEmail(saved.email || '');
+  if (authOn() && !sel.value && SM_AUTH.current()) setEmail(SM_AUTH.current().email);
 
+  let last = sel.value;
   sel.addEventListener('change', () => {
     delete sel.dataset.auto;
+    if (sel.value === ADD_ACCOUNT){                 // sign in one more Google account, then select it
+      sel.value = last;
+      SM_AUTH.add().then(acc => { fillEmailList(sel); setEmail(acc.email); last = sel.value; readSurveyor(); }).catch(() => {});
+      return;
+    }
+    if (authOn() && sel.value) SM_AUTH.setCurrent(sel.value);
+    last = sel.value;
     inp.style.display = sel.value === OTHER_EMAIL ? 'block' : 'none';
     if (sel.value === OTHER_EMAIL) inp.focus();
     readSurveyor();
   });
+  document.addEventListener('sm-accounts', () => { const v = sel.value; fillEmailList(sel); setEmail(v); last = sel.value; readSurveyor(); });
   inp.addEventListener('input', readSurveyor);
   ['input', 'change'].forEach(ev => $('surveyorName').addEventListener(ev, readSurveyor));
 
@@ -259,6 +300,83 @@ function setupSurveyor(){
     readSurveyor();
   });
   readSurveyor();
+}
+
+// ── plots: search list (LPC field) and GPS → plot (from the plot boundary file)
+async function plotList(){                     // [[lpc, district, block, beneficiaries, year]…], kept 1 day
+  const c = load('sm_plots');
+  if (c && c.t > Date.now() - 864e5) return c.d;
+  const d = await run('getPlots');
+  store('sm_plots', { t: Date.now(), d });
+  return d;
+}
+/** typing in an LPC box shows matching plots (by LPC or beneficiary name) */
+function lpcSearch(input){
+  if (!input || input.getAttribute('list')) return;
+  const id = 'lpcList_' + Math.random().toString(36).slice(2, 8);
+  const dl = document.createElement('datalist'); dl.id = id;
+  input.insertAdjacentElement('afterend', dl); input.setAttribute('list', id); input.setAttribute('autocomplete', 'off');
+  plotList().then(d => {
+    dl.innerHTML = d.plots.map(p => `<option value="${esc(p[0])}">${esc(p[3])} · ${esc(p[2])}, ${esc(p[1])}${p[4] ? ' · ' + esc(p[4]) : ''}</option>`).join('');
+  }).catch(() => {});
+}
+function gpsNow(){
+  return new Promise((ok, fail) => {
+    if (!navigator.geolocation) return fail(new Error('GPS not available on this device'));
+    navigator.geolocation.getCurrentPosition(
+      p => ok({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: new Date(p.timestamp).toISOString() }),
+      e => fail(new Error((e && e.message) || 'GPS failed')), { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
+  });
+}
+let _shapes = null, _shapesP = null;
+function plotShapes(){                         // downloaded once per phone, again only when the file changes
+  if (_shapes) return Promise.resolve(_shapes);
+  if (_shapesP) return _shapesP;
+  const cached = load('sm_plot_shapes');
+  return _shapesP = run('getPlotShapes', { have: cached && cached.version }).then(r => {
+    if (r.off) return _shapes = { off: true, shapes: [] };
+    if (r.same && cached) return _shapes = cached;
+    _shapes = { version: r.version, shapes: r.shapes };
+    store('sm_plot_shapes', _shapes);
+    return _shapes;
+  }).catch(e => { _shapesP = null; if (cached) return _shapes = cached; throw e; });
+}
+function inPolygon(x, y, poly){
+  const inRing = r => { let c = false;
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++)
+      if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c;
+    return c; };
+  return inRing(poly[0]) && !poly.slice(1).some(inRing);
+}
+/** plot at a GPS position: inside one → that LPC; else the nearest edge within ~25–60 m */
+async function findPlot(lat, lng, acc){
+  const S = await plotShapes();
+  if (S.off) return { off: true };
+  const kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540;          // metres per degree
+  const lim = Math.max(25, Math.min(acc || 0, 60)), mx = lim / kx, my = lim / ky;
+  let best = null;
+  for (const [lpc, bb, polys] of S.shapes){
+    if (lng < bb[0] - mx || lng > bb[2] + mx || lat < bb[1] - my || lat > bb[3] + my) continue;
+    if (polys.some(p => inPolygon(lng, lat, p))) return { lpc, inside: true, dist: 0 };
+    let d = Infinity;
+    polys.forEach(p => p.forEach(r => { for (let i = 1; i < r.length; i++){
+      const ax = (r[i-1][0] - lng) * kx, ay = (r[i-1][1] - lat) * ky, bx = (r[i][0] - lng) * kx, by = (r[i][1] - lat) * ky;
+      const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / ((dx * dx + dy * dy) || 1)));
+      d = Math.min(d, Math.hypot(ax + t * dx, ay + t * dy)); } }));
+    if (d <= lim && (!best || d < best.dist)) best = { lpc, inside: false, dist: Math.round(d) };
+  }
+  return best || { none: true };
+}
+/** GPS → plot, with a message for the surveyor. pos is optional (takes a new GPS reading). */
+async function gpsPlot(pos){
+  pos = pos || await gpsNow();
+  const r = await findPlot(pos.lat, pos.lng, pos.acc);
+  r.pos = pos;
+  r.msg = r.off ? 'Finding the plot from GPS is not switched on — type or search the LPC'
+        : r.inside ? '📍 You are inside plot LPC ' + r.lpc
+        : r.lpc ? '📍 Nearest plot: LPC ' + r.lpc + ' (' + r.dist + ' m away) — check it is the right plot'
+        : '📍 No plot found at this location — type or search the LPC';
+  return r;
 }
 </script>
 

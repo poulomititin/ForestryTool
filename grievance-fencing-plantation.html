@@ -10,6 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <script src="config.js"></script>
+  <script src="auth.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <style>
   :root{
@@ -72,6 +73,14 @@
   .errors{background:#fff5f4;border:1px solid #f0c4bf;color:#8e2a1f;border-radius:10px;padding:10px 14px;font-size:.9rem;display:none}
   .errors ul{margin:6px 0 0 18px;padding:0}
   @media (max-width:520px){ .row2{grid-template-columns:1fr} }
+  /* LPC box with Fetch / GPS buttons (all forms) */
+  .lpc-row{display:flex;gap:8px}
+  .lpc-row input{flex:1;min-width:0}
+  .lpc-row .btn{flex-shrink:0;padding:10px 12px;white-space:nowrap}
+  @media (max-width:520px){ .lpc-row{flex-wrap:wrap} .lpc-row input{flex:1 1 100%} .lpc-row .btn{flex:1 1 0} }
+  .lpc-res{margin-top:8px;font-size:.88rem;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#f6faf7;display:none}
+  .lpc-res.err{border-color:#f0c4bf;background:#fff5f4;color:#8e2a1f}
+  .lpc-res button{margin-left:6px;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:999px;padding:3px 10px;font:inherit;font-size:.82rem;cursor:pointer}
 </style>
 
   <style>
@@ -99,9 +108,6 @@
     .thumb{position:relative;width:78px;height:78px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;text-align:center;padding:4px;word-break:break-all}
     .thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
     .thumb button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:1;z-index:2}
-    .lpc-row{display:flex;gap:8px}
-    .lpc-row input{flex:1;min-width:0}
-    .lpc-row .btn{flex-shrink:0;padding:10px 16px}
     .lpc-res{margin-top:8px;font-size:.88rem;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#f6faf7;display:none}
     .lpc-res.err{border-color:#f0c4bf;background:#fff5f4;color:#8e2a1f}
     input[readonly]{color:var(--muted)}
@@ -179,21 +185,25 @@ function newId(){
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(msg, ms){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms||2500); }
 function busy(on, text){ $('busy').classList.toggle('show', on); if (text) $('busyText').textContent = text; }
-// talks to the Apps Script in the background (no Google login needed)
-async function run(fn, arg){
+// talks to the Apps Script in the background; with Google sign-in on, it sends this phone's sign-in pass
+async function run(fn, arg, again){
+  if (window.SM_AUTH && SM_AUTH.enabled) await SM_AUTH.ensure();
   let r;
   try {
     r = await fetch(window.SM_API_URL, {
       method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ fn: fn, arg: arg })
+      body: JSON.stringify({ fn: fn, arg: arg, auth: window.SM_AUTH ? SM_AUTH.tokens() : [] })
     });
   } catch (e) { throw new Error('No connection to the server — check the internet'); }
   const text = await r.text();
   let j;
   try { j = JSON.parse(text); }
   catch (e) { throw new Error('The server did not answer correctly — check SM_API_URL in config.js and deploy the script as a New version'); }
-  if (!j.ok) throw new Error(j.error || 'Server error');
+  if (!j.ok){
+    if (j.error === 'LOGIN_REQUIRED' && window.SM_AUTH && SM_AUTH.enabled && !again){ await SM_AUTH.expired(); return run(fn, arg, true); }
+    throw new Error(j.error || 'Server error');
+  }
   return j.result;
 }
 function store(k, v){ try { v===undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
@@ -234,6 +244,12 @@ function chosenEmail(){
 function setEmail(v){                        // select it in the list, or put it under "Other"
   const sel = $('surveyorEmailSel'), inp = $('surveyorEmail');
   v = String(v || '').trim();
+  if (authOn()){                             // website with Google sign-in: only signed-in accounts
+    const o = Array.from(sel.options).find(x => x.value.toLowerCase() === v.toLowerCase() && x.value !== ADD_ACCOUNT);
+    if (o) sel.value = o.value;
+    inp.style.display = 'none';
+    return;
+  }
   if (!v){ sel.value = ''; inp.value = ''; }
   else if (Array.from(sel.options).some(o => o.value.toLowerCase() === v.toLowerCase())){
     sel.value = Array.from(sel.options).find(o => o.value.toLowerCase() === v.toLowerCase()).value; inp.value = '';
@@ -249,6 +265,23 @@ function readSurveyor(){
   surveyor = { name: known ? known.name : name, email: email, role: known ? known.role : '' };
   return surveyor;
 }
+// website with Google sign-in (auth.js): the email list = the Google accounts signed in on this phone
+const ADD_ACCOUNT = '__add_account__';
+function authOn(){ return !!(window.SM_AUTH && SM_AUTH.enabled); }
+function fillEmailList(sel){
+  const seen = {}, opts = [];
+  const add = (v, label) => { const k = v.toLowerCase(); if (v && !seen[k]){ seen[k] = 1; opts.push({ value: v, label }); } };
+  if (authOn()){
+    SM_AUTH.accounts().forEach(a => add(a.email, a.email + (a.name ? '  — ' + a.name : '')));
+    fillSelect(sel, opts, 'Select your Google account');
+    sel.insertAdjacentHTML('beforeend', `<option value="${ADD_ACCOUNT}">➕ Use another Google account…</option>`);
+    return;
+  }
+  if (BOOT.email) add(BOOT.email, BOOT.email + '  (signed in on this phone)');
+  (BOOT.surveyors || []).forEach(s => add(s.email, s.email + '  — ' + s.name));
+  fillSelect(sel, opts, 'Select email');
+  sel.insertAdjacentHTML('beforeend', `<option value="${OTHER_EMAIL}">Other email (type it)…</option>`);
+}
 function setupSurveyor(){
   $('surveyorList').innerHTML = (BOOT.surveyors || []).map(s => `<option value="${esc(s.name)}">`).join('');
 
@@ -256,28 +289,33 @@ function setupSurveyor(){
   const inp = $('surveyorEmail');
   const sel = document.createElement('select');
   sel.id = 'surveyorEmailSel';
-  const seen = {}, opts = [];
-  const add = (v, label) => { const k = v.toLowerCase(); if (v && !seen[k]){ seen[k] = 1; opts.push({ value: v, label }); } };
-  if (BOOT.email) add(BOOT.email, BOOT.email + '  (signed in on this phone)');
-  (BOOT.surveyors || []).forEach(s => add(s.email, s.email + '  — ' + s.name));
-  fillSelect(sel, opts, 'Select email');
-  sel.insertAdjacentHTML('beforeend', `<option value="${OTHER_EMAIL}">Other email (type it)…</option>`);
+  fillEmailList(sel);
   inp.parentNode.insertBefore(sel, inp);
   inp.placeholder = 'Type the email address';
   inp.style.marginTop = '8px';
   inp.style.display = 'none';
 
-  // only what this phone used last time is filled in – never the Google login
+  // only what this phone used last time is filled in (with sign-in: the account in use)
   const saved = load('sm_surveyor') || {};
   $('surveyorName').value = saved.name || '';
   setEmail(saved.email || '');
+  if (authOn() && !sel.value && SM_AUTH.current()) setEmail(SM_AUTH.current().email);
 
+  let last = sel.value;
   sel.addEventListener('change', () => {
     delete sel.dataset.auto;
+    if (sel.value === ADD_ACCOUNT){                 // sign in one more Google account, then select it
+      sel.value = last;
+      SM_AUTH.add().then(acc => { fillEmailList(sel); setEmail(acc.email); last = sel.value; readSurveyor(); }).catch(() => {});
+      return;
+    }
+    if (authOn() && sel.value) SM_AUTH.setCurrent(sel.value);
+    last = sel.value;
     inp.style.display = sel.value === OTHER_EMAIL ? 'block' : 'none';
     if (sel.value === OTHER_EMAIL) inp.focus();
     readSurveyor();
   });
+  document.addEventListener('sm-accounts', () => { const v = sel.value; fillEmailList(sel); setEmail(v); last = sel.value; readSurveyor(); });
   inp.addEventListener('input', readSurveyor);
   ['input', 'change'].forEach(ev => $('surveyorName').addEventListener(ev, readSurveyor));
 
@@ -290,6 +328,83 @@ function setupSurveyor(){
     readSurveyor();
   });
   readSurveyor();
+}
+
+// ── plots: search list (LPC field) and GPS → plot (from the plot boundary file)
+async function plotList(){                     // [[lpc, district, block, beneficiaries, year]…], kept 1 day
+  const c = load('sm_plots');
+  if (c && c.t > Date.now() - 864e5) return c.d;
+  const d = await run('getPlots');
+  store('sm_plots', { t: Date.now(), d });
+  return d;
+}
+/** typing in an LPC box shows matching plots (by LPC or beneficiary name) */
+function lpcSearch(input){
+  if (!input || input.getAttribute('list')) return;
+  const id = 'lpcList_' + Math.random().toString(36).slice(2, 8);
+  const dl = document.createElement('datalist'); dl.id = id;
+  input.insertAdjacentElement('afterend', dl); input.setAttribute('list', id); input.setAttribute('autocomplete', 'off');
+  plotList().then(d => {
+    dl.innerHTML = d.plots.map(p => `<option value="${esc(p[0])}">${esc(p[3])} · ${esc(p[2])}, ${esc(p[1])}${p[4] ? ' · ' + esc(p[4]) : ''}</option>`).join('');
+  }).catch(() => {});
+}
+function gpsNow(){
+  return new Promise((ok, fail) => {
+    if (!navigator.geolocation) return fail(new Error('GPS not available on this device'));
+    navigator.geolocation.getCurrentPosition(
+      p => ok({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: new Date(p.timestamp).toISOString() }),
+      e => fail(new Error((e && e.message) || 'GPS failed')), { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
+  });
+}
+let _shapes = null, _shapesP = null;
+function plotShapes(){                         // downloaded once per phone, again only when the file changes
+  if (_shapes) return Promise.resolve(_shapes);
+  if (_shapesP) return _shapesP;
+  const cached = load('sm_plot_shapes');
+  return _shapesP = run('getPlotShapes', { have: cached && cached.version }).then(r => {
+    if (r.off) return _shapes = { off: true, shapes: [] };
+    if (r.same && cached) return _shapes = cached;
+    _shapes = { version: r.version, shapes: r.shapes };
+    store('sm_plot_shapes', _shapes);
+    return _shapes;
+  }).catch(e => { _shapesP = null; if (cached) return _shapes = cached; throw e; });
+}
+function inPolygon(x, y, poly){
+  const inRing = r => { let c = false;
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++)
+      if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c;
+    return c; };
+  return inRing(poly[0]) && !poly.slice(1).some(inRing);
+}
+/** plot at a GPS position: inside one → that LPC; else the nearest edge within ~25–60 m */
+async function findPlot(lat, lng, acc){
+  const S = await plotShapes();
+  if (S.off) return { off: true };
+  const kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540;          // metres per degree
+  const lim = Math.max(25, Math.min(acc || 0, 60)), mx = lim / kx, my = lim / ky;
+  let best = null;
+  for (const [lpc, bb, polys] of S.shapes){
+    if (lng < bb[0] - mx || lng > bb[2] + mx || lat < bb[1] - my || lat > bb[3] + my) continue;
+    if (polys.some(p => inPolygon(lng, lat, p))) return { lpc, inside: true, dist: 0 };
+    let d = Infinity;
+    polys.forEach(p => p.forEach(r => { for (let i = 1; i < r.length; i++){
+      const ax = (r[i-1][0] - lng) * kx, ay = (r[i-1][1] - lat) * ky, bx = (r[i][0] - lng) * kx, by = (r[i][1] - lat) * ky;
+      const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / ((dx * dx + dy * dy) || 1)));
+      d = Math.min(d, Math.hypot(ax + t * dx, ay + t * dy)); } }));
+    if (d <= lim && (!best || d < best.dist)) best = { lpc, inside: false, dist: Math.round(d) };
+  }
+  return best || { none: true };
+}
+/** GPS → plot, with a message for the surveyor. pos is optional (takes a new GPS reading). */
+async function gpsPlot(pos){
+  pos = pos || await gpsNow();
+  const r = await findPlot(pos.lat, pos.lng, pos.acc);
+  r.pos = pos;
+  r.msg = r.off ? 'Finding the plot from GPS is not switched on — type or search the LPC'
+        : r.inside ? '📍 You are inside plot LPC ' + r.lpc
+        : r.lpc ? '📍 Nearest plot: LPC ' + r.lpc + ' (' + r.dist + ' m away) — check it is the right plot'
+        : '📍 No plot found at this location — type or search the LPC';
+  return r;
 }
 </script>
 
@@ -327,7 +442,7 @@ const STEPS = [
       { id: 'gps_lng', label: 'GPS Longitude (auto-filled)', type: 'coord' }
     ]},
     { title: 'AFFECTED PLOT / BENEFICIARY', hint: 'Fill at least one of LPC, DBC, or Beneficiary Name', show: REG, oneOf: ['lpc_id', 'dbc_id', 'beneficiary_name'], fields: [
-      { id: 'lpc_id', label: 'Land Parcel Code (LPC)', type: 'text' },
+      { id: 'lpc_id', label: 'Land Parcel Code (LPC)', type: 'text', gps: true, hint: 'At the plot: tap Auto-fill from GPS. Elsewhere: type or search the LPC / beneficiary.' },
       { id: 'dbc_id', label: 'DB Code (DBC)', type: 'text' },
       { id: 'beneficiary_name', label: 'Beneficiary Name', type: 'text' }
     ]},
@@ -417,6 +532,7 @@ function render(){
   STEPS.forEach(s => s.sections.forEach(sec => sec.fields.forEach(f => afterDraw(s.key, f))));
   setupSurveyor();
   $('surveyorName').addEventListener('input', e => e.target.classList.remove('invalid'));
+  ['g', 'f', 'p'].forEach(k => lpcSearch(document.querySelector(`[data-f="${k}:lpc_id"]`)));
   go(step, true);
 }
 function fieldHtml(k, f){
@@ -437,8 +553,9 @@ function fieldHtml(k, f){
       body = `<div class="chips" data-chips="${fid}">` + BOOT.lists[f.opts].map(o =>
         `<button type="button" class="chip ${cur.indexOf(o[0]) !== -1 ? 'on' : ''}" data-v="${o[0]}">${esc(o[1])}</button>`).join('') + `</div>`; break; }
     case 'auto': body = `<input type="text" readonly data-auto="${fid}" placeholder="${AUTO}">`; break;
-    case 'lpc': body = `<div class="lpc-row"><input type="text" data-f="${fid}" placeholder="e.g. 1050001" inputmode="numeric" value="${esc(val)}">
-        <button class="btn btn-primary" type="button" onclick="lookup('${k}')">🔍 Look up</button></div><div class="lpc-res" id="lres_${k}"></div>`; break;
+    case 'lpc': body = `<div class="lpc-row"><input type="text" data-f="${fid}" placeholder="Type or search LPC / beneficiary" value="${esc(val)}">
+        <button class="btn btn-primary" type="button" onclick="lookup('${k}')">🔍 Look up</button>
+        <button class="btn" type="button" onclick="lpcGps('${k}')">📍 GPS</button></div><div class="lpc-res" id="lres_${k}"></div>`; break;
     case 'photo': body = `<div class="ph-btns">
         <label class="ph-cam">📷 Take Photo<input type="file" accept="image/*" capture="environment" data-up="${fid}"></label>
         <label class="ph-gal">🖼 ${esc(f.gallery)}<input type="file" accept="${f.accept}" data-up="${fid}"></label></div>
@@ -637,10 +754,55 @@ function putCoords(){
   ['lat', 'lng'].forEach(x => { V.g['gps_' + x] = GPS[x].toFixed(6); const el = document.querySelector(`[data-f="g:gps_${x}"]`); if (el) el.value = V.g['gps_' + x]; });
 }
 const norm = s => String(s || '').toLowerCase().replace(/\bii\b/g, '2').replace(/\bi\b/g, '1').replace(/[^a-z0-9]/g, '');
+// the plot at the current GPS position (plot boundary file) – used before OpenStreetMap
+let PLOT_AT = null;
+async function plotHere(){
+  if (PLOT_AT && PLOT_AT.t === GPS.t) return PLOT_AT.v;
+  let v = null;
+  try {
+    const r = await gpsPlot({ lat: GPS.lat, lng: GPS.lng, acc: GPS.acc });
+    v = { r, info: r.lpc ? await run('lookupPlot', r.lpc) : null };
+  } catch (e) { v = null; }
+  PLOT_AT = { t: GPS.t, v };
+  return v;
+}
+async function lpcGps(k){                    // Fencing / Plantation: 📍 GPS next to Look up
+  const res = $('lres_' + k);
+  res.className = 'lpc-res'; res.style.display = 'block'; res.textContent = '📍 Finding the plot at your location…';
+  try {
+    await getPos();
+    const r = await gpsPlot({ lat: GPS.lat, lng: GPS.lng, acc: GPS.acc });
+    if (!r.lpc){ res.className = 'lpc-res' + (r.off ? '' : ' err'); res.textContent = r.msg; return; }
+    V[k].lpc_id = r.lpc; document.querySelector(`[data-f="${k}:lpc_id"]`).value = r.lpc; clearAuto(k);
+    await lookup(k);
+    const box = $('lres_' + k); box.innerHTML = esc(r.msg) + '<br>' + box.innerHTML; dirty = true;
+  } catch (e){ res.className = 'lpc-res err'; res.textContent = 'GPS failed: ' + (e.message || e) + '. Turn on location, or type the LPC.'; }
+}
 async function gpsFill(id){
   toast('Getting location…', 8000);
   try {
     await getPos(); putCoords();
+    // 1) inside one of our plots → take LPC, DBC, beneficiary, district, block and GP from that plot
+    const P = await plotHere();
+    const set = (x, v) => { if (v && !V.g[x]){ V.g[x] = String(v); const el = document.querySelector(`[data-f="g:${x}"]`); if (el) el.value = V.g[x]; } };
+    if (P && P.info && P.info.found){
+      const I = P.info;
+      if (id === 'lpc_id'){ set('lpc_id', P.r.lpc); set('dbc_id', I.dbc); set('beneficiary_name', I.beneficiary_names); }
+      if ((id === 'district_code' || id === 'block_circle_code' || id === 'lpc_id') && I.district_code && !V.g.district_code){
+        V.g.district_code = I.district_code; document.querySelector('[data-f="g:district_code"]').value = I.district_code; fillBlocks('g');
+      }
+      if ((id === 'block_circle_code' || id === 'lpc_id') && I.block_circle_code && !V.g.block_circle_code && V.g.district_code === I.district_code){
+        V.g.block_circle_code = I.block_circle_code; document.querySelector('[data-f="g:block_circle_code"]').value = I.block_circle_code;
+      }
+      if (id === 'gp_name' || id === 'lpc_id') set('gp_name', I.gp_name);
+      ['lpc_id', 'dbc_id', 'beneficiary_name', 'district_code', 'block_circle_code', 'gp_name'].forEach(x => {
+        if (!V.g[x]) return; const w = $('w_g:' + x); if (w) w.classList.remove('bad');
+        document.querySelectorAll(`[data-f="g:${x}"]`).forEach(e => e.classList.remove('invalid'));
+      });
+      if (V.g[id]){ dirty = true; toast(P.r.msg + '. Please check.', 5000); return; }
+    }
+    if (id === 'lpc_id'){ toast(P ? P.r.msg : 'Could not find the plot — type or search the LPC', 5000); return; }
+    // 2) otherwise District / Block / GP from OpenStreetMap
     if (!ADDR){
       try { const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${GPS.lat}&lon=${GPS.lng}&format=json&zoom=14&addressdetails=1`, { headers: { 'Accept-Language': 'en' } });
             ADDR = (await r.json()).address || {}; } catch (e) { ADDR = {}; }
