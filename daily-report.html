@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Daily Report · Survey Manager</title>
+  <meta name="theme-color" content="#1b5e3a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <style>
+  :root{
+    --green:#1b5e3a; --green-2:#2e8b57; --green-soft:#e6f1ea; --field:#f3f8f4;
+    --line:#cfe1d5; --ink:#1d2b22; --muted:#5d6f63; --orange:#c96a12; --red:#c0392b;
+    --bg:#f2f3f0; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans","Segoe UI",Roboto,Arial,sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:900px;margin:0 auto;padding:14px 14px 110px}
+  .topbar{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+  .topbar h1{font-size:1.2rem;margin:0;font-weight:700}
+  .btn-back{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;color:var(--ink);text-decoration:none;font-size:.95rem}
+  .label{display:block;font-weight:600;font-size:.92rem;color:#2c4234;margin:16px 0 6px}
+  .req{color:var(--red);margin-left:3px}
+  .hint{font-style:italic;font-size:.8rem;color:var(--muted);margin:-2px 0 6px}
+  .sid{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:#f6faf7;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;word-break:break-all}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin:16px 0;overflow:hidden}
+  .card-h{background:var(--green-soft);padding:12px 16px;font-weight:700;font-size:.85rem;letter-spacing:.06em;color:#2c4234;border-bottom:1px solid var(--line)}
+  .card-b{padding:2px 16px 18px}
+  input[type=text],input[type=number],input[type=email],input[type=tel],select,textarea{
+    width:100%;font:inherit;padding:13px 14px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+  textarea{min-height:90px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green-2);outline-offset:0;background:#fff}
+  .invalid{border-color:var(--red)!important;background:#fff5f4!important}
+  .pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#f6faf7;border-radius:999px;padding:9px 16px;color:var(--green-2)}
+  .pill a{margin-left:auto;font-size:.85rem;color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;border-radius:9px;padding:12px 18px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .btn-primary{background:var(--green);color:#fff;border-color:var(--green);font-weight:600}
+  .btn-orange{border-color:var(--orange);color:var(--orange)}
+  .btn-dashed{width:100%;border:1.5px dashed var(--green-2);color:var(--green-2);font-weight:600;background:#fff}
+  .btn:disabled{opacity:.55}
+  .gps-box{margin-top:10px;font-size:.88rem;background:#f6faf7;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .gps-box.warn{border-color:var(--orange);background:#fff8ef}
+  .upload{display:block;border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;cursor:pointer;background:#fbfdfb;color:var(--green-2);font-weight:600}
+  .upload small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
+  .upload input{display:none}
+  .files{list-style:none;padding:0;margin:8px 0 0}
+  .files li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:.88rem;background:#fff}
+  .files li span{flex:1;word-break:break-all}
+  .x{border:0;background:none;color:var(--red);font-size:1.3rem;line-height:1;cursor:pointer;padding:0 4px}
+  .block{border:1px solid var(--line);border-radius:10px;background:#f8fbf9;padding:4px 14px 14px;margin:12px 0}
+  .block-h{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .block-h b{font-family:ui-monospace,Consolas,monospace;color:var(--green-2);font-size:.9rem}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:flex;gap:8px}
+  .seg label{flex:1;text-align:center;border:1px solid var(--line);border-radius:8px;padding:11px;cursor:pointer;background:var(--field)}
+  .seg input{display:none}
+  .seg input:checked+span{font-weight:700;color:var(--green)}
+  .seg label:has(input:checked){border-color:var(--green-2);background:#e9f5ee}
+  .bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;z-index:5}
+  .bottom .btn-primary{flex:1;font-size:1.05rem}
+  .overlay{position:fixed;inset:0;background:rgba(20,40,28,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:14px;padding:22px;max-width:420px;width:100%;text-align:center}
+  .spinner{width:38px;height:38px;border:4px solid var(--green-soft);border-top-color:var(--green);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#263a2e;color:#fff;padding:10px 16px;border-radius:8px;font-size:.9rem;display:none;z-index:30;max-width:90%}
+  .errors{background:#fff5f4;border:1px solid #f0c4bf;color:#8e2a1f;border-radius:10px;padding:10px 14px;font-size:.9rem;display:none}
+  .errors ul{margin:6px 0 0 18px;padding:0}
+  @media (max-width:520px){ .row2{grid-template-columns:1fr} }
+  /* LPC box with Fetch / GPS buttons (all forms) */
+  .lpc-row{display:flex;gap:8px}
+  .lpc-row input{flex:1;min-width:0}
+  .lpc-row .btn{flex-shrink:0;padding:10px 12px;white-space:nowrap}
+  @media (max-width:520px){ .lpc-row{flex-wrap:wrap} .lpc-row input{flex:1 1 100%} .lpc-row .btn{flex:1 1 0} }
+  .lpc-res{margin-top:8px;font-size:.88rem;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#f6faf7;display:none}
+  .lpc-res.err{border-color:#f0c4bf;background:#fff5f4;color:#8e2a1f}
+  .lpc-res button{margin-left:6px;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:999px;padding:3px 10px;font:inherit;font-size:.82rem;cursor:pointer}
+</style>
+
+  <style>
+    .att-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 8px}
+    .att-btn{border:0;border-radius:12px;padding:14px 10px;color:#fff;font:inherit;font-weight:700;font-size:.98rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;text-align:center}
+    .att-btn.a{background:#0b6b2a}.att-btn.l{background:#f0441c}.att-btn.v{background:#993300}
+    .att-btn:disabled{opacity:.45;cursor:not-allowed}
+    .att-status{font-size:.88rem;color:var(--muted);margin:0 2px 14px;min-height:1.2em}
+    .att-status b{color:var(--ink)}
+    @media (max-width:560px){ .att-row{grid-template-columns:1fr} }
+    .kv{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;background:#f6f8f6;padding:11px 14px;margin-top:8px;font-size:.95rem}
+    .kv > b{width:90px;flex-shrink:0}
+    .kv span{flex:1;min-width:0}
+    .kv a{color:var(--green);font-size:.85rem;white-space:nowrap}
+    .req-note{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);font-size:.8rem}
+    .vt-groups{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .vt-g{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#f6f8f6;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;font-size:.93rem;cursor:pointer;color:var(--ink)}
+    .vt-g .car{font-size:.75rem;color:var(--muted)}
+    .vt-g .n{background:var(--green);color:#fff;border-radius:999px;font-size:.72rem;min-width:18px;padding:1px 6px;text-align:center}
+    .vt-g.open{border-color:var(--green);box-shadow:0 0 0 2px rgba(27,94,58,.15)}
+    .vt-g.has{background:#e7f3ec;border-color:var(--green-2)}
+    .vt-panel{margin-top:10px;border:1px dashed var(--green-2);border-radius:12px;padding:12px;background:#fbfdfb}
+    .vt-panel .t{font-size:.8rem;color:var(--muted);margin-bottom:8px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:.93rem;cursor:pointer;color:var(--ink)}
+    .chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+    .vt-sel{margin-top:10px;font-size:.86rem;color:var(--ink)}
+    .vt-hint{margin-top:10px;font-size:.82rem;color:var(--muted)}
+    .media{display:flex;flex-wrap:wrap;gap:10px}
+    .tile{width:100px;height:100px;border:1.5px dashed #b7c7bb;border-radius:12px;background:#f6f8f6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:.82rem;color:var(--muted);cursor:pointer;position:relative;overflow:hidden}
+    .tile .i{font-size:1.6rem}
+    .tile input{display:none}
+    .thumb{width:100px;height:100px;border-radius:12px;overflow:hidden;border:1px solid var(--line);position:relative;background:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:.7rem;text-align:center;padding:4px;word-break:break-all}
+    .thumb img,.thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .thumb .vb{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 6px;font-size:.7rem;z-index:2}
+    .thumb button{position:absolute;top:3px;right:3px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;z-index:3}
+    .count{font-size:.85rem;color:var(--muted);margin-top:8px}
+    .fw.bad .t-label,.fw.bad > .label{color:var(--red)}
+    .err-line{display:none;color:var(--red);font-size:.85rem;margin-top:8px}
+    .fw.bad .err-line{display:block}
+    .badge-track{position:fixed;top:10px;right:10px;z-index:12;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.8rem;color:var(--green);box-shadow:0 2px 8px rgba(0,0,0,.08);display:none}
+    /* attendance dialog */
+    .am-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9000}
+    .am{background:#fff;border-radius:16px;max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:20px}
+    .am h3{margin:0 0 4px;font-size:1.15rem}
+    .am .sub{color:var(--muted);font-size:.88rem;margin-bottom:12px}
+    .am .info{background:#f6f8f6;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem;line-height:1.6}
+    .am .warn{background:#fff6e5;border:1px solid #f1d39a;color:#7a5200;border-radius:10px;padding:8px 12px;font-size:.85rem;margin-bottom:10px}
+    .am .lt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+    .am .lt button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;font:inherit;font-size:.88rem;cursor:pointer;text-align:left}
+    .am .lt button.sel{border-color:#f0441c;background:#fff1ec;font-weight:700}
+    .am .lt button:disabled{opacity:.4;cursor:not-allowed}
+    .am .rs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .am .rs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:.86rem;cursor:pointer}
+    .am .rs button.sel{border-color:#993300;background:#f8ece5;font-weight:700}
+    .am .acts{display:flex;gap:10px;margin-top:16px}
+    .am .acts .btn{flex:1}
+    .am .go-a{background:#0b6b2a;color:#fff;border-color:#0b6b2a}
+    .am .go-l{background:#f0441c;color:#fff;border-color:#f0441c}
+    .am label.l{display:block;font-weight:600;font-size:.88rem;margin:12px 0 4px}
+    /* field / office question */
+    .ft{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:8000;background:#fff;border:1.5px solid var(--green-2);border-radius:14px;padding:14px 16px;max-width:380px;width:calc(100% - 32px);box-shadow:0 8px 32px rgba(0,0,0,.25);display:none}
+    .ft b{display:block;margin-bottom:4px}
+    .ft p{margin:0 0 10px;font-size:.88rem;color:var(--muted);line-height:1.45}
+    .ft .acts{display:flex;gap:8px}
+    .ft .acts button{flex:1;padding:10px;border-radius:9px;font:inherit;font-weight:700;font-size:.88rem;cursor:pointer}
+    .ft .o{border:1.5px solid #c07a00;background:#fff;color:#a05f00}
+    .ft .f{border:0;background:var(--green);color:#fff}
+  </style>
+</head>
+<body data-url="index.html" data-form="daily_report">
+<div class="badge-track" id="trackBadge">📍 0 pt</div>
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="btn-back" href="index.html">← Back</a>
+    <h1>Daily Report</h1>
+  </div>
+
+  <!-- attendance and leave -->
+  <div class="att-row">
+    <button class="att-btn a" type="button" id="btnAtt" onclick="openAtt('Attended')">✅ Submit Attendance</button>
+    <button class="att-btn l" type="button" id="btnLeave" onclick="openAtt('Leave')">🚫 Submit Leave Today</button>
+    <button class="att-btn v" type="button" id="btnAdv" onclick="openAtt('Advance')">📅 Submit Advance Leave</button>
+  </div>
+  <div class="att-status" id="attStatus">Type your name below to see today's attendance.</div>
+
+  <div id="draftBar" class="gps-box warn" style="display:none;margin-bottom:10px">
+    A saved draft was found on this phone (photos and videos must be added again).
+    <button class="btn" type="button" onclick="restoreDraft()">Restore</button>
+    <button class="btn" type="button" onclick="discardDraft()">Discard</button>
+  </div>
+
+  <div class="errors" id="errors"></div>
+
+  <!-- session info -->
+  <div class="card"><div class="card-h">SESSION INFO</div><div class="card-b">
+    <div class="fw" id="w_reporter">
+      <span class="label">Reporter<span class="req">*</span></span>
+      <input type="text" id="surveyorName" list="surveyorList" placeholder="Type your full name" autocomplete="name" autocapitalize="words">
+      <datalist id="surveyorList"></datalist>
+      <label class="label" for="surveyorEmail">Email</label>
+      <input type="email" id="surveyorEmail" placeholder="name@example.com (optional)" autocomplete="email" inputmode="email">
+    </div>
+    <div class="kv"><b>Date</b><span id="kvDate">—</span></div>
+    <div class="kv"><b>GPS</b><span id="kvGps">Acquiring…</span></div>
+    <div class="kv"><b>Working</b><span id="kvWork">—</span><a href="#" onclick="askWork(true);return false">change</a></div>
+  </div></div>
+
+  <!-- plot identifier -->
+  <div class="card"><div class="card-h">PLOT IDENTIFIER <span class="req-note">(at least one required)</span></div><div class="card-b">
+    <div class="fw" id="w_ident">
+      <span class="label">LPC</span>
+      <div class="lpc-row"><input type="text" id="f_lpc" placeholder="Type or search LPC / beneficiary" autocomplete="off">
+        <button class="btn btn-primary" type="button" onclick="fetchLpc()">🔍 Fetch</button>
+        <button class="btn" type="button" onclick="lpcFromGps()">📍 GPS</button></div>
+      <div class="lpc-res" id="lpcRes"></div>
+      <span class="label">DBC Code</span>
+      <input type="text" id="f_dbc" placeholder="e.g. 1050027">
+      <span class="label">Beneficiary Name</span>
+      <input type="text" id="f_ben" placeholder="e.g. Ram Bahadur Tamang">
+      <div class="err-line">Fill at least one of LPC, DBC Code or Beneficiary Name.</div>
+    </div>
+  </div></div>
+
+  <!-- visit type -->
+  <div class="card"><div class="card-h">VISIT TYPE <span class="req-note">(select all that apply)</span></div><div class="card-b">
+    <div class="fw" id="w_vt">
+      <div class="vt-groups" id="vtGroups"></div>
+      <div id="vtPanel"></div>
+      <div class="vt-sel" id="vtSel"></div>
+      <div class="vt-hint">Tap a group to show its activities</div>
+      <div class="err-line">Choose at least one activity.</div>
+    </div>
+  </div></div>
+
+  <!-- notes -->
+  <div class="card"><div class="card-h">NOTES</div><div class="card-b">
+    <textarea id="f_notes" placeholder="Observations, conditions, issues…" style="margin-top:12px"></textarea>
+  </div></div>
+
+  <!-- photos and videos -->
+  <div class="card"><div class="card-h">PHOTOS / VIDEOS <span class="req-note">(1–10 required)</span></div><div class="card-b">
+    <div class="fw" id="w_media" style="margin-top:12px">
+      <div class="media" id="media"></div>
+      <div class="count" id="mediaCount">0 / 10</div>
+      <div class="err-line">Add at least one photo or video.</div>
+    </div>
+  </div></div>
+
+  <!-- CCB sightings: saved straight to the CCB_Sightings tab, linked to this report -->
+  <div class="card"><div class="card-h">CCB</div><div class="card-b">
+    <span class="label">CCB Sighting</span>
+    <button class="btn btn-orange" type="button" style="width:100%" onclick="openCcb()">🦋 Open CCB Submitter</button>
+    <ul class="ccb-list" id="ccbList"></ul>
+    <div class="hint" style="margin-top:6px;font-size:.8rem;color:var(--muted)">Flora, fauna or livelihood seen today — each sighting is saved in the CCB_Sightings tab with this report's ID.</div>
+  </div></div>
+</div>
+
+<div class="bottom">
+  <button class="btn" type="button" onclick="saveDraft(true)">Save Draft</button>
+  <button class="btn btn-primary" type="button" id="submitBtn" onclick="submitReport()">Submit Report</button>
+</div>
+
+<!-- field or office (asked once a day) -->
+<div class="ft" id="ft">
+  <b>📍 Where are you working today?</b>
+  <p>In the field, your route is recorded while this page is open (Field Track). In the office, nothing is recorded.</p>
+  <div class="acts">
+    <button class="o" type="button" onclick="setWork('office')">🏢 I'm in the office</button>
+    <button class="f" type="button" onclick="setWork('field')">✓ I'm in the field</button>
+  </div>
+</div>
+
+<!-- attendance / leave dialog -->
+<div class="am-bg" id="amBg" onclick="if(event.target===this)closeAtt()">
+  <div class="am" role="dialog" aria-modal="true" aria-labelledby="amTitle">
+    <h3 id="amTitle"></h3>
+    <div class="sub" id="amSub"></div>
+    <div id="amWarn"></div>
+    <div class="info" id="amInfo"></div>
+    <div id="amLeave" style="display:none">
+      <label class="l">Kind of leave</label>
+      <div class="lt" id="amLt"></div>
+      <div class="sub" id="amLtNote" style="margin-top:8px"></div>
+    </div>
+    <div id="amAdv" style="display:none">
+      <label class="l" for="amStart">First day of leave</label>
+      <input type="date" id="amStart">
+      <label class="l" for="amDays">Number of days (max 3)</label>
+      <select id="amDays"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option></select>
+    </div>
+    <div id="amReasons" style="display:none">
+      <label class="l">Reason(s) <span class="req-note">— choose up to 3</span></label>
+      <div class="rs" id="amRs"></div>
+      <input type="text" id="amOther" placeholder="Describe the other reason" style="display:none;margin-top:8px">
+    </div>
+    <div class="acts">
+      <button class="btn" type="button" onclick="closeAtt()">Cancel</button>
+      <button class="btn" type="button" id="amGo" onclick="sendAtt()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="done"><div class="modal">
+  <div style="font-size:2.4rem">✅</div>
+  <h3 style="margin:6px 0">Report submitted</h3>
+  <p id="doneMsg" style="margin:0;color:var(--muted)"></p>
+  <div style="display:flex;gap:10px;margin-top:14px">
+    <a class="btn" style="flex:1;text-decoration:none" href="index.html">Home</a>
+    <button class="btn btn-primary" style="flex:1" type="button" onclick="newReport()">New report</button>
+  </div>
+</div></div>
+
+<!-- Shared pieces for every form page: overlays + helper functions + surveyor picker -->
+<div class="overlay" id="busy"><div class="modal"><div class="spinner"></div><div id="busyText">Saving…</div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let BOOT = null, surveyor = null;
+
+function newId(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random()*16|0; return (c==='x'?r:(r&0x3|0x8)).toString(16); });
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg, ms){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms||2500); }
+function busy(on, text){ $('busy').classList.toggle('show', on); if (text) $('busyText').textContent = text; }
+// talks to the Apps Script in the background; with Google sign-in on, it sends this phone's sign-in pass
+async function run(fn, arg, again){
+  if (window.SM_AUTH && SM_AUTH.enabled) await SM_AUTH.ensure();
+  let r;
+  try {
+    r = await fetch(window.SM_API_URL, {
+      method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, arg: arg, auth: window.SM_AUTH ? SM_AUTH.tokens() : [] })
+    });
+  } catch (e) { throw new Error('No connection to the server — check the internet'); }
+  const text = await r.text();
+  let j;
+  try { j = JSON.parse(text); }
+  catch (e) { throw new Error('The server did not answer correctly — check SM_API_URL in config.js and deploy the script as a New version'); }
+  if (!j.ok){
+    if (j.error === 'LOGIN_REQUIRED' && window.SM_AUTH && SM_AUTH.enabled && !again){ await SM_AUTH.expired(); return run(fn, arg, true); }
+    throw new Error(j.error || 'Server error');
+  }
+  return j.result;
+}
+function store(k, v){ try { v===undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function load(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+function fillSelect(sel, items, placeholder){
+  sel.innerHTML = '<option value="">— ' + placeholder + ' —</option>' +
+    items.map(i => typeof i === 'string' ? `<option>${esc(i)}</option>` : `<option value="${esc(i.value)}">${esc(i.label)}</option>`).join('');
+}
+function toBase64(blob){
+  return new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = fail; r.readAsDataURL(blob); });
+}
+function guessMime(n){
+  const e = (n.split('.').pop() || '').toLowerCase();
+  return ({kml:'application/vnd.google-earth.kml+xml',kmz:'application/vnd.google-earth.kmz',geojson:'application/geo+json',
+           json:'application/json',gpx:'application/gpx+xml',zip:'application/zip',pdf:'application/pdf',
+           jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',heic:'image/heic'})[e] || 'application/octet-stream';
+}
+function todayLocal(){ const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+
+// ── surveyor (typed by hand; names from the Surveyors tab are only suggestions)
+//    needs #surveyorName, #surveyorList (datalist) and #surveyorEmail on the page.
+//    The email is CHOSEN from a list (signed-in account, Surveyors tab emails, or
+//    "Other" to type one) – nothing is filled in from the Google login by itself.
+const OTHER_EMAIL = '__other__';
+function tidyName(v){
+  return String(v || '').replace(/\s+/g, ' ').trim()
+    .split(' ').map(w => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
+}
+function knownByName(n){
+  n = tidyName(n).toLowerCase();
+  return (BOOT && BOOT.surveyors || []).find(s => s.name.toLowerCase() === n) || null;
+}
+function chosenEmail(){
+  const sel = $('surveyorEmailSel');
+  if (!sel) return $('surveyorEmail').value.trim();
+  return sel.value === OTHER_EMAIL ? $('surveyorEmail').value.trim() : sel.value;
+}
+function setEmail(v){                        // select it in the list, or put it under "Other"
+  const sel = $('surveyorEmailSel'), inp = $('surveyorEmail');
+  v = String(v || '').trim();
+  if (authOn()){                             // website with Google sign-in: only signed-in accounts
+    const o = Array.from(sel.options).find(x => x.value.toLowerCase() === v.toLowerCase() && x.value !== ADD_ACCOUNT);
+    if (o) sel.value = o.value;
+    inp.style.display = 'none';
+    return;
+  }
+  if (!v){ sel.value = ''; inp.value = ''; }
+  else if (Array.from(sel.options).some(o => o.value.toLowerCase() === v.toLowerCase())){
+    sel.value = Array.from(sel.options).find(o => o.value.toLowerCase() === v.toLowerCase()).value; inp.value = '';
+  } else { sel.value = OTHER_EMAIL; inp.value = v; }
+  inp.style.display = sel.value === OTHER_EMAIL ? 'block' : 'none';
+}
+function readSurveyor(){
+  const name = tidyName($('surveyorName').value);
+  const email = chosenEmail();
+  store('sm_surveyor', { name: name, email: email });
+  if (!name){ surveyor = null; return null; }
+  const known = knownByName(name);
+  surveyor = { name: known ? known.name : name, email: email, role: known ? known.role : '' };
+  return surveyor;
+}
+// website with Google sign-in (auth.js): the email list = the Google accounts signed in on this phone
+const ADD_ACCOUNT = '__add_account__';
+function authOn(){ return !!(window.SM_AUTH && SM_AUTH.enabled); }
+function fillEmailList(sel){
+  const seen = {}, opts = [];
+  const add = (v, label) => { const k = v.toLowerCase(); if (v && !seen[k]){ seen[k] = 1; opts.push({ value: v, label }); } };
+  if (authOn()){
+    SM_AUTH.accounts().forEach(a => add(a.email, a.email + (a.name ? '  — ' + a.name : '')));
+    fillSelect(sel, opts, 'Select your Google account');
+    sel.insertAdjacentHTML('beforeend', `<option value="${ADD_ACCOUNT}">➕ Use another Google account…</option>`);
+    return;
+  }
+  if (BOOT.email) add(BOOT.email, BOOT.email + '  (signed in on this phone)');
+  (BOOT.surveyors || []).forEach(s => add(s.email, s.email + '  — ' + s.name));
+  fillSelect(sel, opts, 'Select email');
+  sel.insertAdjacentHTML('beforeend', `<option value="${OTHER_EMAIL}">Other email (type it)…</option>`);
+}
+function setupSurveyor(){
+  $('surveyorList').innerHTML = (BOOT.surveyors || []).map(s => `<option value="${esc(s.name)}">`).join('');
+
+  // build the email chooser just above the existing email box
+  const inp = $('surveyorEmail');
+  const sel = document.createElement('select');
+  sel.id = 'surveyorEmailSel';
+  fillEmailList(sel);
+  inp.parentNode.insertBefore(sel, inp);
+  inp.placeholder = 'Type the email address';
+  inp.style.marginTop = '8px';
+  inp.style.display = 'none';
+
+  // only what this phone used last time is filled in (with sign-in: the account in use)
+  const saved = load('sm_surveyor') || {};
+  $('surveyorName').value = saved.name || '';
+  setEmail(saved.email || '');
+  if (authOn() && !sel.value && SM_AUTH.current()) setEmail(SM_AUTH.current().email);
+
+  let last = sel.value;
+  sel.addEventListener('change', () => {
+    delete sel.dataset.auto;
+    if (sel.value === ADD_ACCOUNT){                 // sign in one more Google account, then select it
+      sel.value = last;
+      SM_AUTH.add().then(acc => { fillEmailList(sel); setEmail(acc.email); last = sel.value; readSurveyor(); }).catch(() => {});
+      return;
+    }
+    if (authOn() && sel.value) SM_AUTH.setCurrent(sel.value);
+    last = sel.value;
+    inp.style.display = sel.value === OTHER_EMAIL ? 'block' : 'none';
+    if (sel.value === OTHER_EMAIL) inp.focus();
+    readSurveyor();
+  });
+  document.addEventListener('sm-accounts', () => { const v = sel.value; fillEmailList(sel); setEmail(v); last = sel.value; readSurveyor(); });
+  inp.addEventListener('input', readSurveyor);
+  ['input', 'change'].forEach(ev => $('surveyorName').addEventListener(ev, readSurveyor));
+
+  // after typing a name: tidy it, and suggest that person's email if none is chosen yet
+  $('surveyorName').addEventListener('blur', () => {
+    const known = knownByName($('surveyorName').value);
+    if (sel.dataset.auto && (!known || known.email.toLowerCase() !== chosenEmail().toLowerCase())){ setEmail(''); delete sel.dataset.auto; }
+    if (known && known.email && !chosenEmail()){ setEmail(known.email); sel.dataset.auto = '1'; }
+    $('surveyorName').value = known ? known.name : tidyName($('surveyorName').value);
+    readSurveyor();
+  });
+  readSurveyor();
+}
+
+// ── plots: search list (LPC field) and GPS → plot (from the plot boundary file)
+async function plotList(){                     // [[lpc, district, block, beneficiaries, year]…], kept 1 day
+  const c = load('sm_plots');
+  if (c && c.t > Date.now() - 864e5) return c.d;
+  const d = await run('getPlots');
+  store('sm_plots', { t: Date.now(), d });
+  return d;
+}
+/** typing in an LPC box shows matching plots (by LPC or beneficiary name) */
+function lpcSearch(input){
+  if (!input || input.getAttribute('list')) return;
+  const id = 'lpcList_' + Math.random().toString(36).slice(2, 8);
+  const dl = document.createElement('datalist'); dl.id = id;
+  input.insertAdjacentElement('afterend', dl); input.setAttribute('list', id); input.setAttribute('autocomplete', 'off');
+  plotList().then(d => {
+    dl.innerHTML = d.plots.map(p => `<option value="${esc(p[0])}">${esc(p[3])} · ${esc(p[2])}, ${esc(p[1])}${p[4] ? ' · ' + esc(p[4]) : ''}</option>`).join('');
+  }).catch(() => {});
+}
+function gpsNow(){
+  return new Promise((ok, fail) => {
+    if (!navigator.geolocation) return fail(new Error('GPS not available on this device'));
+    navigator.geolocation.getCurrentPosition(
+      p => ok({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: new Date(p.timestamp).toISOString() }),
+      e => fail(new Error((e && e.message) || 'GPS failed')), { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
+  });
+}
+let _shapes = null, _shapesP = null;
+function plotShapes(){                         // downloaded once per phone, again only when the file changes
+  if (_shapes) return Promise.resolve(_shapes);
+  if (_shapesP) return _shapesP;
+  const cached = load('sm_plot_shapes');
+  return _shapesP = run('getPlotShapes', { have: cached && cached.version }).then(r => {
+    if (r.off) return _shapes = { off: true, shapes: [] };
+    if (r.same && cached) return _shapes = cached;
+    _shapes = { version: r.version, shapes: r.shapes };
+    store('sm_plot_shapes', _shapes);
+    return _shapes;
+  }).catch(e => { _shapesP = null; if (cached) return _shapes = cached; throw e; });
+}
+function inPolygon(x, y, poly){
+  const inRing = r => { let c = false;
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++)
+      if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c;
+    return c; };
+  return inRing(poly[0]) && !poly.slice(1).some(inRing);
+}
+/** plot at a GPS position: inside one → that LPC; else the nearest edge within ~25–60 m */
+async function findPlot(lat, lng, acc){
+  const S = await plotShapes();
+  if (S.off) return { off: true };
+  const kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540;          // metres per degree
+  const lim = Math.max(25, Math.min(acc || 0, 60)), mx = lim / kx, my = lim / ky;
+  let best = null;
+  for (const [lpc, bb, polys] of S.shapes){
+    if (lng < bb[0] - mx || lng > bb[2] + mx || lat < bb[1] - my || lat > bb[3] + my) continue;
+    if (polys.some(p => inPolygon(lng, lat, p))) return { lpc, inside: true, dist: 0 };
+    let d = Infinity;
+    polys.forEach(p => p.forEach(r => { for (let i = 1; i < r.length; i++){
+      const ax = (r[i-1][0] - lng) * kx, ay = (r[i-1][1] - lat) * ky, bx = (r[i][0] - lng) * kx, by = (r[i][1] - lat) * ky;
+      const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / ((dx * dx + dy * dy) || 1)));
+      d = Math.min(d, Math.hypot(ax + t * dx, ay + t * dy)); } }));
+    if (d <= lim && (!best || d < best.dist)) best = { lpc, inside: false, dist: Math.round(d) };
+  }
+  return best || { none: true };
+}
+/** GPS → plot, with a message for the surveyor. pos is optional (takes a new GPS reading). */
+async function gpsPlot(pos){
+  pos = pos || await gpsNow();
+  const r = await findPlot(pos.lat, pos.lng, pos.acc);
+  r.pos = pos;
+  r.msg = r.off ? 'Finding the plot from GPS is not switched on — type or search the LPC'
+        : r.inside ? '📍 You are inside plot LPC ' + r.lpc
+        : r.lpc ? '📍 Nearest plot: LPC ' + r.lpc + ' (' + r.dist + ' m away) — check it is the right plot'
+        : '📍 No plot found at this location — type or search the LPC';
+  return r;
+}
+</script>
+
+<!-- CCB "Submit Sighting / Event" pop-up. Used by MappingRedo and CcbPage.
+     Open with  CCB.open({ parentId, parentForm, lpc, gps })
+     Listen with CCB.onSaved = rec => { … }                                     -->
+<style>
+  .ccb-ov{position:fixed;inset:0;background:rgba(20,40,28,.55);display:none;z-index:15;align-items:center;justify-content:center}
+  .ccb-ov.show{display:flex}
+  .ccb{background:#e4f2e8;width:100%;max-width:660px;height:100%;max-height:900px;display:flex;flex-direction:column;border-radius:14px;overflow:hidden}
+  @media (max-width:700px){ .ccb{border-radius:0;max-height:none} }
+  .ccb-h{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid #c8e0cf;font-weight:700;font-size:1.1rem}
+  .ccb-h button{margin-left:auto;border:0;background:none;font-size:1.6rem;color:#3d6b4c;cursor:pointer;line-height:1}
+  .ccb-b{flex:1;overflow-y:auto;padding:10px 18px 24px}
+  .ccb-f{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid #c8e0cf;background:#e4f2e8}
+  .ccb .cl{display:block;font-size:.74rem;font-weight:700;letter-spacing:.06em;color:#4b6b55;margin:16px 0 6px;text-transform:uppercase}
+  .ccb input[type=text],.ccb input[type=number],.ccb input[type=date],.ccb select,.ccb textarea{background:#eef7f0;border-color:#c8e0cf;padding:11px 12px}
+  .ccb .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ccb .ph-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ccb .ph-btn{display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid #c8e0cf;background:#eef7f0;border-radius:10px;padding:18px 8px;cursor:pointer;color:#2c4234}
+  .ccb .ph-btn input{display:none}
+  .ccb .ph-count{text-align:right;font-size:.8rem;color:#4b6b55;margin-top:6px}
+  .ccb .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .ccb .thumb{position:relative;width:74px;height:74px;border-radius:8px;overflow:hidden;border:1px solid #c8e0cf;background:#fff}
+  .ccb .thumb img{width:100%;height:100%;object-fit:cover}
+  .ccb .thumb button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:1}
+  .ccb .thumb i{position:absolute;left:3px;bottom:3px;font-style:normal;font-size:.62rem;background:#1b5e3a;color:#fff;border-radius:4px;padding:1px 4px}
+  .ccb .coord{font-size:.82rem;color:#4b6b55;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .ccb .coord code{background:#fff;border:1px solid #c8e0cf;border-radius:5px;padding:2px 6px;font-size:.75rem}
+  .ccb .small{font-size:.74rem;color:#5d7a65;margin-top:6px}
+  .ccb .gpsplot{float:right;text-transform:none;letter-spacing:0;font-weight:600;border:1px solid #1b5e3a;color:#1b5e3a;background:#fff;border-radius:999px;padding:2px 10px;font-size:.76rem;cursor:pointer}
+  .ccb .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .ccb .chip{border:1.5px solid #b6d9c0;background:#eef7f0;border-radius:999px;padding:8px 18px;font-weight:700;color:#3d5c47;cursor:pointer;font:inherit;font-weight:700}
+  .ccb .chip.on{background:#1b5e3a;border-color:#1b5e3a;color:#fff}
+  .ccb .tags .chip{padding:5px 12px;font-weight:600;font-size:.85rem}
+  .ccb .tags .chip.on{background:#2e8b57;border-color:#2e8b57}
+  .btn-cancel{background:#b8dcc4;border-color:#b8dcc4;color:#2c4234}
+  .btn-magenta{background:#c2185b;border-color:#c2185b;color:#fff;font-weight:700}
+  .ccb-list{list-style:none;padding:0;margin:10px 0 0}
+  .ccb-list li{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:.88rem;background:#fff}
+  .ccb-list li small{color:var(--muted)}
+</style>
+
+<div class="ccb-ov" id="ccbOv">
+  <div class="ccb" role="dialog" aria-label="Submit Sighting / Event">
+    <div class="ccb-h">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      Submit Sighting / Event
+      <button type="button" onclick="CCB.close()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="ccb-b">
+      <span class="cl">Photos (optional — up to 10)</span>
+      <div class="ph-btns">
+        <label class="ph-btn">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          Camera<input type="file" accept="image/*" capture="environment" onchange="CCB.addPhotos(this)">
+        </label>
+        <label class="ph-btn">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="M20 15l-5-5-9 9"/></svg>
+          Gallery / File<input type="file" accept="image/*" multiple onchange="CCB.addPhotos(this)">
+        </label>
+      </div>
+      <div class="thumbs" id="ccbThumbs"></div>
+      <div class="ph-count" id="ccbCount">0 / 10</div>
+
+      <span class="cl">Coordinates</span>
+      <div class="coord">Browser GPS: <code id="ccbBrowser">locating…</code> EXIF: <code id="ccbExif">—</code></div>
+      <div class="small">EXIF (photo location) is used if available, otherwise browser GPS. You can type over both.</div>
+      <div class="two">
+        <div><span class="cl">Lat (override)</span><input type="number" step="any" inputmode="decimal" id="ccbLat"></div>
+        <div><span class="cl">Lon (override)</span><input type="number" step="any" inputmode="decimal" id="ccbLng"></div>
+      </div>
+
+      <span class="cl">Category &amp; tags<span class="req">*</span></span>
+      <div class="chips" id="ccbCats"></div>
+      <div class="chips tags" id="ccbTags" style="margin-top:10px"></div>
+
+      <span class="cl">Species / "What is this?"<span class="req">*</span></span>
+      <input type="text" id="ccbSpecies" placeholder="Common name / vernacular name">
+      <span class="cl">Scientific name (optional)</span>
+      <input type="text" id="ccbSci" placeholder="Scientific name (optional)">
+
+      <div class="two">
+        <div><span class="cl">District</span><select id="ccbDistrict"></select></div>
+        <div><span class="cl">Block</span><select id="ccbBlock"></select></div>
+      </div>
+      <span class="cl">LPC (plot) <button type="button" class="gpsplot" onclick="CCB.plotFromGps()">📍 Find from GPS</button></span>
+      <select id="ccbLpc"></select>
+      <div class="small" id="ccbPlotMsg"></div>
+
+      <div class="two">
+        <div><span class="cl">Date<span class="req">*</span></span><input type="date" id="ccbDate"></div>
+        <div></div>
+      </div>
+      <span class="cl">Notes</span>
+      <textarea id="ccbNotes" placeholder="Damage, count, behaviour, context…"></textarea>
+    </div>
+
+    <div class="ccb-f">
+      <button class="btn btn-cancel" type="button" onclick="CCB.close()">Cancel</button>
+      <button class="btn btn-magenta" type="button" id="ccbSave" onclick="CCB.submit()">Submit &amp; Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CCB = (() => {
+  const MAX = 10;
+  let ctx = {}, photos = [], browserGps = null, exifGps = null, manual = false, cat = '', tags = [], plots = null, saving = false;
+
+  // ── plot list (LPC — beneficiary), cached on the phone for 1 day
+  async function loadPlots(){
+    if (plots) return plots;
+    const c = load('sm_plots');
+    if (c && c.t > Date.now() - 864e5) return plots = c.d;
+    const d = await run('getPlots');
+    store('sm_plots', { t: Date.now(), d });
+    return plots = d;
+  }
+
+  function fillDistricts(){
+    fillSelect($('ccbDistrict'), Object.keys(plots.districts), 'select');
+    fillSelect($('ccbBlock'), [], 'all blocks');
+    fillLpc();
+  }
+  function onDistrict(){
+    const d = $('ccbDistrict').value;
+    fillSelect($('ccbBlock'), d ? plots.districts[d] : [], 'all blocks');
+    fillLpc();
+  }
+  function fillLpc(keep){
+    const d = $('ccbDistrict').value, b = $('ccbBlock').value;
+    const list = plots.plots.filter(p => (!d || p[1] === d) && (!b || p[2].split(', ').indexOf(b) !== -1));
+    fillSelect($('ccbLpc'), list.map(p => ({ value: p[0], label: p[0] + ' — ' + p[3] })), 'select LPC');
+    if (keep && list.some(p => p[0] === keep)) $('ccbLpc').value = keep;
+  }
+  function onLpc(){                         // picking a plot fills district / block
+    const p = plots.plots.find(x => x[0] === $('ccbLpc').value);
+    if (!p) return;
+    if ($('ccbDistrict').value !== p[1]){ $('ccbDistrict').value = p[1]; onDistrict(); }
+    if (!$('ccbBlock').value && (plots.districts[p[1]] || []).indexOf(p[2]) !== -1) $('ccbBlock').value = p[2];
+    fillLpc(p[0]);
+  }
+
+  // ── category + tags
+  function drawCats(){
+    const icons = { Flora: '🌿', Fauna: '🦎', Livelihood: '🧺' };
+    $('ccbCats').innerHTML = Object.keys(BOOT.lists.ccbTags).map(c =>
+      `<button type="button" class="chip ${cat===c?'on':''}" data-c="${esc(c)}">${icons[c]||''} ${esc(c)}</button>`).join('');
+    $('ccbCats').querySelectorAll('.chip').forEach(b => b.onclick = () => { cat = b.dataset.c; tags = []; drawCats(); });
+    $('ccbTags').innerHTML = cat ? BOOT.lists.ccbTags[cat].map(t =>
+      `<button type="button" class="chip ${tags.indexOf(t)!==-1?'on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('') : '';
+    $('ccbTags').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+      const t = b.dataset.t, i = tags.indexOf(t); i === -1 ? tags.push(t) : tags.splice(i, 1); drawCats(); });
+  }
+
+  // ── coordinates
+  function setCoords(){
+    if (manual) return;
+    const src = exifGps || browserGps;
+    if (src){ $('ccbLat').value = (+src.lat).toFixed(6); $('ccbLng').value = (+src.lng).toFixed(6); }
+  }
+  function locate(){
+    $('ccbBrowser').textContent = 'locating…';
+    if (!navigator.geolocation){ $('ccbBrowser').textContent = 'not available'; return; }
+    navigator.geolocation.getCurrentPosition(p => {
+      browserGps = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy };
+      $('ccbBrowser').textContent = browserGps.lat.toFixed(5) + ', ' + browserGps.lng.toFixed(5) + ' ±' + Math.round(browserGps.acc) + 'm';
+      setCoords();
+      if (plots) plotFromGps(true);
+    }, () => { $('ccbBrowser').textContent = 'off'; }, { enableHighAccuracy: true, timeout: 25000, maximumAge: 60000 });
+  }
+
+  // ── the plot at the sighting position (plot boundary file) → District / Block / LPC
+  async function plotFromGps(auto){
+    if (auto && $('ccbLpc').value) return;                 // a plot is already chosen
+    const lat = parseFloat($('ccbLat').value), lng = parseFloat($('ccbLng').value);
+    const pos = isFinite(lat) && isFinite(lng) ? { lat, lng, acc: browserGps ? browserGps.acc : 20 } : browserGps;
+    if (!pos){ if (!auto) toast('No GPS position yet — allow location or add a photo with GPS'); return; }
+    $('ccbPlotMsg').textContent = '📍 Finding the plot…';
+    try {
+      if (!plots) await loadPlots();
+      const r = await gpsPlot(pos);
+      if (r.lpc && plots.plots.some(p => p[0] === r.lpc)){
+        $('ccbDistrict').value = ''; onDistrict(); fillLpc(r.lpc); onLpc();
+        $('ccbPlotMsg').textContent = r.msg;
+      } else $('ccbPlotMsg').textContent = r.lpc ? r.msg + ' (not in the Plots list)' : r.msg;
+    } catch (e) { $('ccbPlotMsg').textContent = 'Could not find the plot: ' + e.message; }
+  }
+
+  // ── photos
+  async function addPhotos(input){
+    const list = Array.from(input.files || []); input.value = '';
+    for (const f of list){
+      if (photos.length >= MAX){ toast('Maximum ' + MAX + ' photos'); break; }
+      const exif = await readExif(f).catch(() => null);
+      const blob = await shrink(f);
+      photos.push({ blob, name: f.name || ('photo_' + Date.now() + '.jpg'), mimeType: blob.type || guessMime(f.name || ''), exif, url: URL.createObjectURL(blob) });
+      if (exif && exif.lat != null && !exifGps){
+        exifGps = exif; $('ccbExif').textContent = exif.lat.toFixed(5) + ', ' + exif.lng.toFixed(5); setCoords();
+      }
+      if (exif && exif.date && !$('ccbDate').dataset.touched) $('ccbDate').value = exif.date;
+    }
+    drawPhotos();
+  }
+  function drawPhotos(){
+    $('ccbThumbs').innerHTML = photos.map((p, i) =>
+      `<div class="thumb"><img src="${p.url}" alt=""><button type="button" data-i="${i}">×</button>${p.exif && p.exif.lat != null ? '<i>GPS</i>' : ''}</div>`).join('');
+    $('ccbThumbs').querySelectorAll('button').forEach(b => b.onclick = () => {
+      const p = photos.splice(+b.dataset.i, 1)[0]; URL.revokeObjectURL(p.url);
+      if (p.exif && exifGps === p.exif){ exifGps = (photos.find(x => x.exif && x.exif.lat != null) || {}).exif || null;
+        $('ccbExif').textContent = exifGps ? exifGps.lat.toFixed(5) + ', ' + exifGps.lng.toFixed(5) : '—'; setCoords(); }
+      drawPhotos();
+    });
+    $('ccbCount').textContent = photos.length + ' / ' + MAX;
+  }
+  // big phone photos are reduced to max 2048 px so they upload quickly on slow networks
+  async function shrink(f){
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 1.5 * 1048576 || !window.createImageBitmap) return f;
+    try {
+      const img = await createImageBitmap(f), s = Math.min(1, 2048 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+      return b && b.size < f.size ? b : f;
+    } catch (e) { return f; }
+  }
+  // minimal JPEG EXIF reader: GPS position + date taken
+  async function readExif(f){
+    if (!/jpe?g$/i.test(f.type) && !/\.jpe?g$/i.test(f.name || '')) return null;
+    const v = new DataView(await f.slice(0, 256 * 1024).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return null;
+    let o = 2;
+    while (o < v.byteLength - 4){
+      const m = v.getUint16(o), len = v.getUint16(o + 2);
+      if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966){ return parseTiff(v, o + 10); }
+      if ((m & 0xFF00) !== 0xFF00) break;
+      o += 2 + len;
+    }
+    return null;
+  }
+  function parseTiff(v, t){
+    const le = v.getUint16(t) === 0x4949, u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le);
+    const ifd = p => { const n = u16(p), out = {}; for (let i = 0; i < n; i++){ const e = p + 2 + i*12; out[u16(e)] = { type: u16(e+2), count: u32(e+4), off: e + 8 }; } return out; };
+    const rat = (e, k) => { const p = t + u32(e.off) + k*8; return u32(p) / u32(p + 4); };
+    const str = e => { const p = e.count > 4 ? t + u32(e.off) : e.off; let s = ''; for (let i = 0; i < e.count - 1; i++) s += String.fromCharCode(v.getUint8(p + i)); return s; };
+    const ifd0 = ifd(t + u32(t + 4)), res = {};
+    if (ifd0[0x8825]){
+      const g = ifd(t + u32(ifd0[0x8825].off));
+      if (g[2] && g[4]){
+        const dms = e => rat(e,0) + rat(e,1)/60 + rat(e,2)/3600;
+        let lat = dms(g[2]), lng = dms(g[4]);
+        if (g[1] && str(g[1]) === 'S') lat = -lat;
+        if (g[3] && str(g[3]) === 'W') lng = -lng;
+        if (lat || lng){ res.lat = lat; res.lng = lng; }
+      }
+    }
+    if (ifd0[0x8769]){
+      const x = ifd(t + u32(ifd0[0x8769].off));
+      if (x[0x9003]){ const d = str(x[0x9003]); if (/^\d{4}:\d\d:\d\d/.test(d)) res.date = d.slice(0,10).replace(/:/g,'-'); }
+    }
+    return res;
+  }
+
+  // ── open / close / submit
+  async function open(c){
+    ctx = c || {};
+    readSurveyor();
+    if (!surveyor){ toast('Type the surveyor name first'); const f = $('surveyorName'); f.classList.add('invalid'); f.focus(); return; }
+    photos = []; exifGps = null; manual = false; cat = ''; tags = [];
+    browserGps = ctx.gps ? { lat: ctx.gps.lat, lng: ctx.gps.lng, acc: ctx.gps.acc } : null;
+    ['ccbSpecies','ccbSci','ccbNotes','ccbLat','ccbLng'].forEach(id => $(id).value = '');
+    $('ccbExif').textContent = '—'; $('ccbDate').value = todayLocal(); delete $('ccbDate').dataset.touched;
+    drawPhotos(); drawCats();
+    $('ccbOv').classList.add('show'); document.body.style.overflow = 'hidden';
+    if (browserGps){ $('ccbBrowser').textContent = browserGps.lat.toFixed(5) + ', ' + browserGps.lng.toFixed(5); setCoords(); }
+    locate();
+    try {
+      busy(true, 'Loading plots…'); await loadPlots(); busy(false);
+      fillDistricts();
+      $('ccbPlotMsg').textContent = '';
+      if (ctx.lpc && plots.plots.some(p => p[0] === String(ctx.lpc))){ $('ccbLpc').value = String(ctx.lpc); onLpc(); }
+      else if (browserGps) plotFromGps(true);
+    } catch (e) { busy(false); toast('Could not load plot list: ' + e.message, 5000); }
+  }
+  function close(){
+    if (saving) return;
+    photos.forEach(p => URL.revokeObjectURL(p.url));
+    $('ccbOv').classList.remove('show'); document.body.style.overflow = '';
+  }
+
+  async function submit(){
+    if (saving) return;
+    const lat = parseFloat($('ccbLat').value), lng = parseFloat($('ccbLng').value), errs = [];
+    if (!cat) errs.push('category');
+    if (!$('ccbSpecies').value.trim()) errs.push('species / what is this');
+    if (!(lat >= -90 && lat <= 90) || !(lng >= -180 && lng <= 180) || (!lat && !lng)) errs.push('coordinates');
+    if (!$('ccbDate').value) errs.push('date');
+    if (errs.length) return toast('Please fill: ' + errs.join(', '), 4000);
+    if (!navigator.onLine) return toast('No internet — please submit when online', 4000);
+
+    saving = true; $('ccbSave').disabled = true;
+    const id = ctx.sightingId || (ctx.sightingId = newId());
+    const work = cat;
+    try {
+      const lpc = $('ccbLpc').value, plot = plots && plots.plots.find(p => p[0] === lpc);
+      for (let i = 0; i < photos.length; i++){
+        if (photos[i].uploaded) continue;
+        busy(true, `Uploading photo ${i + 1} of ${photos.length}…`);
+        photos[i].uploaded = await run('uploadFile', {
+          formKey: 'ccb_sighting', surveyor: surveyor.name, work, lpc, submissionId: id,
+          fileName: photos[i].name, mimeType: photos[i].mimeType, data: await toBase64(photos[i].blob)
+        });
+      }
+      busy(true, 'Saving sighting…');
+      const usedExif = !manual && exifGps && Math.abs(exifGps.lat - lat) < 1e-5;
+      const rec = {
+        sighting_id: id,
+        parent_submission_id: ctx.parentId || '',
+        parent_form: ctx.parentForm || '',
+        timestamp_local: new Date().toISOString(),
+        device_info: navigator.userAgent,
+        surveyor_name: surveyor.name, surveyor_email: surveyor.email,
+        sighting_date: $('ccbDate').value,
+        category: cat.toLowerCase(), tags: tags.join(', '),
+        species_common: $('ccbSpecies').value.trim(), species_scientific: $('ccbSci').value.trim(),
+        district: $('ccbDistrict').value, block: $('ccbBlock').value || (plot ? plot[2] : ''),
+        lpc_id: lpc, beneficiary_names: plot ? plot[3] : '',
+        lat, lng, coord_source: manual ? 'manual' : (usedExif ? 'exif' : 'browser'),
+        browser_gps: browserGps, exif_gps: exifGps,
+        photo_files: photos.map(p => p.uploaded),
+        notes: $('ccbNotes').value.trim()
+      };
+      const res = await run('submitCcbSighting', rec);
+      busy(false); saving = false; $('ccbSave').disabled = false;
+      close();
+      toast('Sighting saved ✓');
+      ctx.sightingId = null;
+      if (typeof CCB.onSaved === 'function') CCB.onSaved(Object.assign({ row: res.row }, rec));
+    } catch (e) {
+      busy(false); saving = false; $('ccbSave').disabled = false;
+      toast('Not saved: ' + (e && e.message ? e.message : e) + ' — try again.', 6000);
+    }
+  }
+
+  // wire events once
+  document.addEventListener('DOMContentLoaded', () => {
+    $('ccbDistrict').onchange = onDistrict;
+    $('ccbBlock').onchange = () => fillLpc();
+    $('ccbLpc').onchange = onLpc;
+    $('ccbLat').oninput = $('ccbLng').oninput = () => { manual = true; };
+    $('ccbDate').onchange = () => { $('ccbDate').dataset.touched = '1'; };
+  });
+
+  return { open, close, submit, addPhotos, plotFromGps, onSaved: null };
+})();
+</script>
+
+
+<script>
+const FORM_KEY = document.body.dataset.form;
+const DRAFT_KEY = 'sm_draft_' + FORM_KEY;
+const MAX_FILES = 10;
+let ROW_ID = newId();
+let VT = new Set(), OPEN_G = null, OTHER_ON = false;
+let FILES = [], GPS = null, STATUS = null, submitting = false, dirty = false;
+let sightings = [];                        // CCB sightings saved with this report
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const WORK_KEY = () => 'sm_dr_work_' + today();
+const TRACK_KEY = () => 'sm_dr_track_' + today();
+
+// ── visit types
+function drawVt(){
+  const L = BOOT.lists.visitTypes;
+  $('vtGroups').innerHTML = L.map(t => {
+    const n = t.other ? (OTHER_ON ? 1 : 0) : t.subs.filter(s => VT.has(t.g + ': ' + s)).length;
+    return `<button type="button" class="vt-g ${OPEN_G === t.g ? 'open' : ''} ${n ? 'has' : ''}" data-g="${esc(t.g)}">${t.icon} ${esc(t.g)}${n ? ` <span class="n">${n}</span>` : ''}${t.other ? '' : ' <span class="car">▾</span>'}</button>`;
+  }).join('');
+  const g = L.find(t => t.g === OPEN_G);
+  $('vtPanel').innerHTML = !g ? '' : g.other
+    ? `<div class="vt-panel"><div class="t">Other activity</div><input type="text" id="f_other" placeholder="Describe the activity" value="${esc(load(DRAFT_KEY + '_other') || '')}"></div>`
+    : `<div class="vt-panel"><div class="t">${g.icon} ${esc(g.g)} — tap all that apply</div><div class="chips">` +
+      g.subs.map(s => `<button type="button" class="chip ${VT.has(g.g + ': ' + s) ? 'on' : ''}" data-v="${esc(g.g + ': ' + s)}">${esc(s)}</button>`).join('') + `</div></div>`;
+  if (g && g.other){ const o = $('f_other'); o.value = window._otherText || ''; o.oninput = () => { window._otherText = o.value; OTHER_ON = !!o.value.trim(); dirty = true; drawSel(); markVt(); }; o.focus(); }
+  drawSel();
+}
+function drawSel(){
+  const all = Array.from(VT).concat(OTHER_ON && window._otherText ? ['Other: ' + window._otherText.trim()] : []);
+  $('vtSel').innerHTML = all.length ? '<b>Selected:</b> ' + all.map(esc).join(' · ') : '';
+}
+function markVt(){
+  const n = VT.size + (OTHER_ON ? 1 : 0);
+  document.querySelectorAll('.vt-g').forEach(b => {
+    const t = BOOT.lists.visitTypes.find(x => x.g === b.dataset.g);
+    const c = t.other ? (OTHER_ON ? 1 : 0) : t.subs.filter(s => VT.has(t.g + ': ' + s)).length;
+    b.classList.toggle('has', !!c);
+    let badge = b.querySelector('.n');
+    if (c && !badge){ b.insertAdjacentHTML('beforeend', ` <span class="n">${c}</span>`); }
+    else if (c) badge.textContent = c; else if (badge) badge.remove();
+  });
+  if (n) $('w_vt').classList.remove('bad');
+}
+$('vtGroups').addEventListener('click', e => {
+  const b = e.target.closest('.vt-g'); if (!b) return;
+  OPEN_G = OPEN_G === b.dataset.g ? null : b.dataset.g;
+  drawVt();
+});
+$('vtPanel').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const v = c.dataset.v; VT.has(v) ? VT.delete(v) : VT.add(v);
+  c.classList.toggle('on', VT.has(v)); dirty = true; drawSel(); markVt();
+});
+
+// ── GPS: shown live; in the field the route is recorded (Field Track)
+let lastTrackT = 0;
+function startGps(){
+  if (!navigator.geolocation){ $('kvGps').textContent = 'GPS not available on this device'; return; }
+  navigator.geolocation.watchPosition(p => {
+    GPS = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: new Date(p.timestamp).toISOString() };
+    $('kvGps').textContent = GPS.lat.toFixed(5) + '°N ' + GPS.lng.toFixed(5) + '°E ±' + Math.round(GPS.acc) + 'm';
+    trackPoint(p);
+  }, err => { $('kvGps').textContent = 'No GPS — turn on location and allow access'; },
+  { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
+}
+function trackLoad(){ return load(TRACK_KEY()) || []; }
+function trackPoint(p){
+  if (load(WORK_KEY()) !== 'field' || document.hidden) return;
+  const now = Date.now(); if (now - lastTrackT < 60000) return;      // at most one point a minute
+  lastTrackT = now;
+  const segs = trackLoad();
+  let seg = segs[segs.length - 1];
+  if (!seg || seg.stop){ seg = { start: new Date().toISOString(), points: [] }; segs.push(seg); }
+  seg.points.push([+p.coords.latitude.toFixed(6), +p.coords.longitude.toFixed(6), Math.round(now / 1000)]);
+  store(TRACK_KEY(), segs); drawTrack();
+}
+document.addEventListener('visibilitychange', () => {         // page hidden → close the open stretch of route
+  if (!document.hidden) return;
+  const segs = trackLoad(), seg = segs[segs.length - 1];
+  if (seg && !seg.stop){ seg.stop = new Date().toISOString(); store(TRACK_KEY(), segs); }
+});
+function drawTrack(){
+  const on = load(WORK_KEY()) === 'field', n = trackLoad().reduce((s, g) => s + g.points.length, 0);
+  $('trackBadge').style.display = on ? 'block' : 'none';
+  $('trackBadge').textContent = '📍 Field Track · ' + n + ' pt';
+}
+function simplifyTrack(pts, eps){                       // keep the route's shape, drop points closer than eps metres
+  if (pts.length < 3) return pts.slice();
+  const R = 111320, a = pts[0], b = pts[pts.length - 1], cos = Math.cos(a[0] * Math.PI / 180);
+  const d = p => { const px = (p[1] - a[1]) * R * cos, py = (p[0] - a[0]) * R, bx = (b[1] - a[1]) * R * cos, by = (b[0] - a[0]) * R, L = bx * bx + by * by;
+    if (!L) return Math.hypot(px, py); const t = Math.max(0, Math.min(1, (px * bx + py * by) / L)); return Math.hypot(px - t * bx, py - t * by); };
+  let m = 0, k = 0; for (let i = 1; i < pts.length - 1; i++){ const x = d(pts[i]); if (x > m){ m = x; k = i; } }
+  if (m <= eps) return [a, b];
+  return simplifyTrack(pts.slice(0, k + 1), eps).slice(0, -1).concat(simplifyTrack(pts.slice(k), eps));
+}
+function trackForReport(){
+  const w = load(WORK_KEY());
+  if (w === 'office') return [{ off: 'not_in_field', points: [] }];
+  return trackLoad().map(s => ({ start: s.start, stop: s.stop || new Date().toISOString(), points: simplifyTrack(s.points, 10) }));
+}
+function askWork(force){
+  if (!force && load(WORK_KEY())) return drawWork();
+  $('ft').style.display = 'block';
+}
+function setWork(w){
+  store(WORK_KEY(), w); $('ft').style.display = 'none';
+  if (w === 'field' && GPS){ lastTrackT = 0; trackPoint({ coords: { latitude: GPS.lat, longitude: GPS.lng } }); }   // start the route where you are now
+  drawWork(); drawTrack();
+  toast(w === 'field' ? '📍 Field Track is ON — your route is recorded while this page is open' : '🏢 Office day — no route is recorded');
+}
+function drawWork(){
+  const w = load(WORK_KEY());
+  $('kvWork').textContent = w === 'field' ? '🌳 In the field (route recorded)' : w === 'office' ? '🏢 In the office' : 'Not chosen yet';
+}
+
+// ── LPC: Fetch (Plots list) and GPS (plot boundaries)
+function lpcRes(html, err){ const r = $('lpcRes'); r.style.display = html ? 'block' : 'none'; r.className = 'lpc-res' + (err ? ' err' : ''); r.innerHTML = html || ''; }
+async function fetchLpc(prefix){
+  const lpc = $('f_lpc').value.trim(), pre = prefix ? prefix + '<br>' : '';
+  if (!lpc) return toast('Type or search the LPC first');
+  lpcRes(pre + 'Looking up LPC ' + esc(lpc) + '…');
+  try {
+    const r = await run('lookupPlot', lpc);
+    if (!r.found) return lpcRes(pre + 'LPC ' + esc(lpc) + ' is not in the Plots list — type DBC / beneficiary by hand', true);
+    if (r.dbc && !$('f_dbc').value.trim()) $('f_dbc').value = r.dbc;
+    if (r.beneficiary_names && !$('f_ben').value.trim()) $('f_ben').value = r.beneficiary_names;
+    const d = BOOT.lists.adminDistricts[r.district_code], blk = d && d.blocks[r.block_circle_code];
+    lpcRes(pre + '✓ <b>' + esc(d ? d.label : '') + '</b>' + (blk ? ' / ' + esc(blk) : '') + (r.year ? ' • ' + esc(r.year) : '') + ' — DBC and beneficiary filled in');
+    $('w_ident').classList.remove('bad'); dirty = true;
+  } catch (e) { lpcRes('Look-up failed: ' + esc(e.message), true); }
+}
+async function lpcFromGps(){
+  lpcRes('📍 Finding the plot at your location…');
+  try {
+    const r = await gpsPlot(GPS && Date.now() - Date.parse(GPS.ts) < 60000 ? GPS : null);
+    if (!r.lpc) return lpcRes(esc(r.msg), !r.off);
+    $('f_lpc').value = r.lpc; $('f_dbc').value = ''; $('f_ben').value = '';
+    fetchLpc(esc(r.msg));
+  } catch (e) { lpcRes('GPS failed: ' + esc(e.message) + '. Turn on location, or type the LPC.', true); }
+}
+
+// ── photos and videos
+function drawMedia(){
+  const tiles = FILES.length >= MAX_FILES ? '' :
+    `<label class="tile"><span class="i">📷</span>Camera<input type="file" accept="image/*" capture="environment" data-add></label>
+     <label class="tile"><span class="i">🎥</span>Video<input type="file" accept="video/*" capture="environment" data-add></label>
+     <label class="tile"><span class="i">🖼️</span>Gallery / Files<input type="file" accept="image/*,video/*" multiple data-add></label>`;
+  $('media').innerHTML = FILES.map((f, i) => `<div class="thumb">${f.video
+      ? (f.url ? `<video src="${f.url}" muted playsinline preload="metadata"></video>` : '🎥 ' + esc(f.name)) + `<span class="vb">🎥 ${f.blob.size < 1048576 ? Math.max(1, Math.round(f.blob.size / 1024)) + ' KB' : (f.blob.size / 1048576).toFixed(1) + ' MB'}</span>`
+      : `<img src="${f.url}" alt="">`}<button type="button" data-rm="${i}" aria-label="Remove">×</button></div>`).join('') + tiles;
+  $('mediaCount').textContent = FILES.length + ' / ' + MAX_FILES;
+}
+$('media').addEventListener('change', async e => {
+  const inp = e.target; if (!inp.matches('[data-add]')) return;
+  const list = Array.from(inp.files || []); inp.value = '';
+  const maxMb = BOOT ? BOOT.maxFileMb : 40, maxVideo = Math.min(25, maxMb);
+  for (const file of list){
+    if (FILES.length >= MAX_FILES){ toast('At most ' + MAX_FILES + ' photos / videos', 4000); break; }
+    const video = /^video\//.test(file.type) || /\.(mp4|mov|3gp|webm|mkv)$/i.test(file.name || '');
+    if (!file.size){ toast((file.name || 'File') + ' is empty — pick it again', 4000); continue; }
+    if (video && file.size > maxVideo * 1048576){ toast((file.name || 'Video') + ' is larger than ' + maxVideo + ' MB — record a shorter clip', 5000); continue; }
+    if (!video && !/^image\//.test(file.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || '')){ toast((file.name || 'File') + ' is not a photo or video', 4000); continue; }
+    if (file.size > maxMb * 1048576 && !video){ toast(file.name + ' is larger than ' + maxMb + ' MB', 4000); continue; }
+    const blob = video ? file : await shrink(file);
+    FILES.push({ blob, video, name: file.name || ((video ? 'video_' : 'photo_') + Date.now() + (video ? '.mp4' : '.jpg')),
+                 mimeType: blob.type || guessMime(file.name || '') || (video ? 'video/mp4' : 'image/jpeg'), url: URL.createObjectURL(blob) });
+  }
+  $('w_media').classList.remove('bad'); dirty = true; drawMedia();
+});
+$('media').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  const it = FILES.splice(+b.dataset.rm, 1)[0]; if (it && it.url) URL.revokeObjectURL(it.url); drawMedia();
+});
+async function shrink(f){
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 1.5 * 1048576 || !window.createImageBitmap) return f;
+  try {
+    const img = await createImageBitmap(f), s = Math.min(1, 2048 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    return b && b.size < f.size ? b : f;
+  } catch (e) { return f; }
+}
+
+// ── attendance and leave
+let AM = null, AM_LT = null, AM_RS = new Set();
+async function refreshStatus(){
+  readSurveyor();
+  if (!surveyor){ $('attStatus').textContent = "Type your name below to see today's attendance."; return; }
+  try {
+    STATUS = await run('getAttendanceStatus', { surveyor_name: surveyor.name, surveyor_email: surveyor.email });
+    $('kvDate').textContent = STATUS.date;
+    const t = STATUS.today, parts = [];
+    t.forEach(r => parts.push(r.type === 'Attended' ? `✅ <b>Attended</b> ${esc(r.in_time)}–${esc(r.out_time)}` : `🚫 <b>${esc(r.type)}</b>${r.leave_reasons ? ' — ' + esc(r.leave_reasons) : ''}`));
+    if (STATUS.upcoming.length) parts.push('📅 Leave booked: ' + STATUS.upcoming.map(u => esc(u.date)).join(', '));
+    if (STATUS.window === 'blocked') parts.push('⏰ Attendance and leave today can be submitted between 07:00 and 22:00');
+    $('attStatus').innerHTML = parts.length ? parts.join(' · ') : 'Today (' + esc(STATUS.date) + '): nothing submitted yet.';
+    $('btnAtt').disabled = STATUS.window === 'blocked' || t.some(r => r.type === 'Attended' || /^Leave \(Full Day\)|^Absent/.test(r.type));
+    $('btnLeave').disabled = STATUS.window === 'blocked' || t.some(r => /^Leave|^Absent/.test(r.type)) || !STATUS.leaveOpen.length;
+  } catch (e) { $('attStatus').textContent = 'Could not load today\'s attendance: ' + e.message; }
+}
+async function openAtt(kind){
+  readSurveyor();
+  if (!surveyor){ toast('Type your name (Reporter) first', 4000); $('surveyorName').focus(); $('w_reporter').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  busy(true, 'Checking…'); await refreshStatus(); busy(false);
+  if (!STATUS) return;
+  AM = kind; AM_LT = null; AM_RS = new Set();
+  const T = { Attended: ['✅ Submit Attendance', 'Confirm you are present for work today.', 'go-a'],
+              Leave: ['🚫 Submit Leave Today', 'Choose the kind of leave, then the reason(s).', 'go-l'],
+              Advance: ['📅 Submit Advance Leave', 'Choose the first day, the number of days and the reason(s).', 'go-l'] }[kind];
+  $('amTitle').textContent = T[0]; $('amSub').textContent = T[1];
+  $('amGo').className = 'btn ' + T[2]; $('amGo').textContent = T[0].replace(/^\S+ /, '');
+  $('amWarn').innerHTML = GPS ? '' : '<div class="warn">⚠️ No GPS fix — your location will not be recorded. Turn on location to include it.</div>';
+  const late = STATUS.window === 'late';
+  const out = (() => { const [h, m] = STATUS.time.split(':').map(Number), x = (h + 8) % 24; return String(x).padStart(2, '0') + ':' + String(m).padStart(2, '0'); })();
+  $('amInfo').innerHTML = `<b>Reporter:</b> ${esc(surveyor.name)}${surveyor.email ? ' · ' + esc(surveyor.email) : ''}<br><b>Date:</b> ${esc(STATUS.date)}` +
+    (kind === 'Attended' ? `<br><b>In:</b> ${late ? '11:00' : esc(STATUS.time)} · <b>Out:</b> ${late ? '19:00' : out}${late ? '<br><span style="color:#a05f00;font-size:.85rem">⚑ Late check-in (after 12:00)</span>' : ''}` : '') +
+    (load(WORK_KEY()) ? `<br><b>Working:</b> ${load(WORK_KEY()) === 'field' ? 'In the field' : 'In the office'}` : '');
+  $('amLeave').style.display = kind === 'Leave' ? '' : 'none';
+  $('amAdv').style.display = kind === 'Advance' ? '' : 'none';
+  $('amReasons').style.display = kind === 'Advance' ? '' : 'none';
+  $('amOther').style.display = 'none'; $('amOther').value = '';
+  if (kind === 'Leave'){
+    $('amLt').innerHTML = BOOT.lists.leaveTypes.map(t => `<button type="button" data-lt="${esc(t.type)}" ${STATUS.leaveOpen.indexOf(t.type) === -1 ? 'disabled' : ''}>${t.icon} ${esc(t.label)}<br><small style="color:var(--muted)">until ${esc(t.until)}</small></button>`).join('');
+    $('amLtNote').textContent = STATUS.leaveOpen.length ? '' : 'All leave options for today are closed.';
+  }
+  if (kind === 'Advance'){
+    const d = new Date(STATUS.date + 'T00:00:00'); d.setDate(d.getDate() + 1);
+    const tm = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    $('amStart').min = tm; $('amStart').value = tm; $('amDays').value = '1';
+  }
+  $('amRs').innerHTML = BOOT.lists.leaveReasons.map(r => `<button type="button" data-r="${esc(r[0])}">${r[1]} ${esc(r[0])}</button>`).join('');
+  $('amGo').disabled = kind === 'Leave';
+  $('amBg').style.display = 'flex';
+}
+function closeAtt(){ $('amBg').style.display = 'none'; AM = null; }
+$('amLt').addEventListener('click', e => {
+  const b = e.target.closest('[data-lt]'); if (!b || b.disabled) return;
+  AM_LT = b.dataset.lt;
+  $('amLt').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
+  $('amReasons').style.display = ''; $('amGo').disabled = false;
+});
+$('amRs').addEventListener('click', e => {
+  const b = e.target.closest('[data-r]'); if (!b) return;
+  const r = b.dataset.r;
+  if (!AM_RS.has(r) && AM_RS.size >= 3) return toast('Choose at most 3 reasons');
+  AM_RS.has(r) ? AM_RS.delete(r) : AM_RS.add(r);
+  b.classList.toggle('sel', AM_RS.has(r));
+  $('amOther').style.display = AM_RS.has('Other') ? '' : 'none';
+  if (AM_RS.has('Other')) $('amOther').focus();
+});
+async function sendAtt(){
+  if (!AM) return;
+  if (AM !== 'Attended' && !AM_RS.size) return toast('Choose at least one reason');
+  if (AM_RS.has('Other') && !$('amOther').value.trim()) return toast('Describe the other reason');
+  const days = AM === 'Advance' ? Number($('amDays').value) : AM_LT === 'Late Leave' ? 2 : 1;
+  const p = { kind: AM, ids: Array.from({ length: days }, () => newId()), surveyor_name: surveyor.name, surveyor_email: surveyor.email,
+              gps: GPS ? { lat: GPS.lat, lng: GPS.lng, acc: GPS.acc } : null, work_location: load(WORK_KEY()) || '',
+              leave_type: AM_LT, reasons: Array.from(AM_RS), reason_other: $('amOther').value.trim(),
+              start_date: $('amStart').value, days: Number($('amDays').value), device_info: navigator.userAgent };
+  $('amGo').disabled = true; busy(true, 'Saving…');
+  try {
+    const r = await run('submitAttendance', p); busy(false); closeAtt();
+    toast(r.duplicate ? 'ℹ️ ' + r.message : '✅ Saved: ' + r.saved.map(s => s.type + (s.date !== STATUS.date ? ' ' + s.date : '')).join(', '), 5000);
+    refreshStatus();
+  } catch (e) { busy(false); $('amGo').disabled = false; toast('Not saved: ' + e.message, 6000); }
+}
+
+// ── drafts (text only)
+function draftData(){ return { ROW_ID, lpc: $('f_lpc').value, dbc: $('f_dbc').value, ben: $('f_ben').value, notes: $('f_notes').value,
+                               vt: Array.from(VT), other: window._otherText || '', sightings }; }
+function saveDraft(show){ store(DRAFT_KEY, draftData()); if (show) toast('Draft saved on this phone' + (FILES.length ? ' (photos/videos must be added again)' : '')); }
+function restoreDraft(){
+  const d = load(DRAFT_KEY); if (!d) return;
+  ROW_ID = d.ROW_ID || ROW_ID; $('f_lpc').value = d.lpc || ''; $('f_dbc').value = d.dbc || ''; $('f_ben').value = d.ben || ''; $('f_notes').value = d.notes || '';
+  VT = new Set(d.vt || []); window._otherText = d.other || ''; OTHER_ON = !!window._otherText.trim();
+  sightings = d.sightings || []; drawSightings();
+  drawVt(); $('draftBar').style.display = 'none'; toast('Draft restored');
+}
+function discardDraft(){ store(DRAFT_KEY); $('draftBar').style.display = 'none'; }
+
+// ── CCB sightings (same pop-up as Mapping Re-do; saved straight to the CCB_Sightings tab)
+function openCcb(){
+  CCB.open({ parentId: ROW_ID, parentForm: FORM_KEY, lpc: $('f_lpc').value.trim(), gps: GPS });
+}
+CCB.onSaved = rec => {
+  sightings.push({ id: rec.sighting_id, species: rec.species_common, category: rec.category, photos: rec.photo_files.length });
+  drawSightings(); dirty = true; saveDraft(false);
+};
+function drawSightings(){
+  $('ccbList').innerHTML = sightings.map((s, i) =>
+    `<li>✓ ${i + 1}. <b>${esc(s.species)}</b> <small>· ${esc(s.category)} · ${s.photos} photo(s) · saved</small></li>`).join('');
+}
+
+// ── submit the report
+function validate(){
+  const errs = [];
+  readSurveyor();
+  if (!surveyor){ errs.push('Reporter name'); $('surveyorName').classList.add('invalid'); $('w_reporter').classList.add('bad'); }
+  if (!$('f_lpc').value.trim() && !$('f_dbc').value.trim() && !$('f_ben').value.trim()){ errs.push('Plot identifier: LPC, DBC Code or Beneficiary Name'); $('w_ident').classList.add('bad'); }
+  if (!VT.size && !(OTHER_ON && (window._otherText || '').trim())){ errs.push('Visit type: at least one activity'); $('w_vt').classList.add('bad'); }
+  if (!FILES.length){ errs.push('Photos / videos: at least one'); $('w_media').classList.add('bad'); }
+  const box = $('errors');
+  if (errs.length){
+    box.innerHTML = `<b>Please complete (${errs.length}):</b><ul>` + errs.map(e => '<li>' + esc(e) + '</li>').join('') + '</ul>';
+    box.style.display = 'block'; box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else box.style.display = 'none';
+  return !errs.length;
+}
+async function submitReport(){
+  if (submitting || !validate()) return;
+  if (!navigator.onLine){ saveDraft(false); return toast('No internet. Draft saved — submit when online.', 5000); }
+  submitting = true; $('submitBtn').disabled = true; saveDraft(false);
+  try {
+    for (let i = 0; i < FILES.length; i++){
+      const f = FILES[i]; if (f.uploaded) continue;               // already sent on an earlier try
+      busy(true, `Uploading ${f.video ? 'video' : 'photo'} ${i + 1} of ${FILES.length}…`);
+      f.uploaded = await run('uploadFile', { formKey: FORM_KEY, surveyor: surveyor.name, work: 'Report Photos', submissionId: ROW_ID,
+        lpc: $('f_lpc').value.trim(), label: $('f_ben').value.trim() || $('f_dbc').value.trim() || 'Daily Report',
+        fileName: f.name, mimeType: f.mimeType, data: await toBase64(f.blob) });
+    }
+    busy(true, 'Saving…');
+    const res = await run('submitDailyReport', {
+      row_id: ROW_ID, surveyor_name: surveyor.name, surveyor_email: surveyor.email,
+      gps: GPS ? { lat: GPS.lat, lng: GPS.lng, acc: GPS.acc } : null, work_location: load(WORK_KEY()) || '',
+      lpc: $('f_lpc').value.trim(), dbc: $('f_dbc').value.trim(), beneficiary_name: $('f_ben').value.trim(),
+      ccb_called: sightings.length ? 'yes' : '',
+      visit_types: Array.from(VT), other_text: OTHER_ON ? (window._otherText || '').trim() : '', notes: $('f_notes').value.trim(),
+      photo_files: FILES.map(f => f.uploaded), track: trackForReport(), device_info: navigator.userAgent
+    });
+    busy(false); store(DRAFT_KEY); dirty = false;
+    $('doneMsg').textContent = (res.duplicate ? 'Already saved earlier' : 'Saved in the Daily_Report tab' + (res.row ? ', row ' + res.row : '')) + ' · ' + FILES.length + ' photo/video file(s)' +
+      (res.ccb_count ? ' · ' + res.ccb_count + ' CCB sighting(s) linked.' : '.');
+    $('done').classList.add('show');
+  } catch (e) { busy(false); toast('Not saved: ' + (e.message || e) + ' — your report is kept, try again.', 6000); }
+  finally { submitting = false; $('submitBtn').disabled = false; }
+}
+function newReport(){
+  ROW_ID = newId(); VT = new Set(); OPEN_G = null; OTHER_ON = false; window._otherText = '';
+  FILES.forEach(f => f.url && URL.revokeObjectURL(f.url)); FILES = [];
+  sightings = []; drawSightings();
+  ['f_lpc', 'f_dbc', 'f_ben', 'f_notes'].forEach(id => $(id).value = ''); lpcRes('');
+  drawVt(); drawMedia(); $('done').classList.remove('show'); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── start
+['f_lpc', 'f_dbc', 'f_ben'].forEach(id => $(id).addEventListener('input', () => { $('w_ident').classList.remove('bad'); dirty = true; }));
+$('f_lpc').addEventListener('change', () => { if ($('f_lpc').value.trim()) fetchLpc(); });
+$('f_notes').addEventListener('input', () => { dirty = true; });
+busy(true, 'Loading…');
+run('getBootData', FORM_KEY).then(b => {
+  BOOT = b;
+  setupSurveyor();
+  // with Google sign-in: the account's name is offered if no name was typed on this phone yet
+  if (window.SM_AUTH && SM_AUTH.enabled && !$('surveyorName').value && SM_AUTH.current() && SM_AUTH.current().name) $('surveyorName').value = SM_AUTH.current().name;
+  let t; const again = () => { clearTimeout(t); t = setTimeout(refreshStatus, 700); };
+  $('surveyorName').addEventListener('input', e => { e.target.classList.remove('invalid'); $('w_reporter').classList.remove('bad'); again(); });
+  $('surveyorEmailSel').addEventListener('change', again);
+  $('kvDate').textContent = today();
+  lpcSearch($('f_lpc'));
+  drawVt(); drawMedia(); drawWork(); drawTrack();
+  if (load(DRAFT_KEY)) $('draftBar').style.display = 'block';
+  busy(false);
+  startGps(); askWork(false); refreshStatus();
+}).catch(err => { busy(false); toast('Could not load: ' + err.message, 6000); });
+
+setInterval(() => { if (dirty && BOOT && !submitting) { saveDraft(false); dirty = false; } }, 30000);
+</script>
+</body>
+</html>
